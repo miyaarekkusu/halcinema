@@ -1,34 +1,55 @@
 /* ============================================================
    HAL CINEMA — admin-common.js
    管理者画面 各ページ共通スクリプト
-   ・未ログインなら html/login.html へリダイレクト
+   ・ログイン状態を確認し、未ログイン（ログアウト後）なら警告付きで admin/login.html へ移動
    ・ロール別のサイドバー出し分け／ロール外の画面はダッシュボードへ戻す（window.HalAdmin）
    ・サイドバーの現在地ハイライト／ログアウト／サブタブ切り替え
    ・QRコード読み取り（フルスクリーンモーダル）
    ・POSカート／座席変更マップの共通ロジック（window.AdminUI として公開）
+
+   ログイン状態は【モック】ローカルファイル data/admin/session.json で持つ
+     （tools/admin-dev-server.js の /mock-api/admin/session 経由で読む）
+   本実装ではトークン（hal_admin_token）＋ GET /api/admin/me に置き換える
    ============================================================ */
 (function () {
-  var AUTH_KEY = 'hal_admin_authed';
   var ID_KEY   = 'hal_admin_id';
+  var ROLE_KEY = 'hal_admin_role';
+  var NAME_KEY = 'hal_admin_name';
 
-  if (sessionStorage.getItem(AUTH_KEY) !== 'true') {
-    location.href = '../html/login.html';
-    return;
+  /* ── ログイン状態の確認（各ページの JS より先に終わらせるため同期で読む。モックのみ） ── */
+  function readSession() {
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', '/mock-api/admin/session', false);
+      xhr.setRequestHeader('Cache-Control', 'no-store');
+      xhr.send();
+      if (xhr.status !== 200) return null;
+      return JSON.parse(xhr.responseText);
+    } catch (e) {
+      return null;   // 開発サーバー以外（Live Server など）で開いた
+    }
   }
 
+  var session = readSession();
+  if (!session || !session.logged_in) {
+    sessionStorage.removeItem(ID_KEY);
+    sessionStorage.removeItem(ROLE_KEY);
+    sessionStorage.removeItem(NAME_KEY);
+    document.documentElement.style.visibility = 'hidden';   // 管理画面の中身を見せない
+    location.replace('login.html?reason=' + (session ? 'not_logged_in' : 'no_server'));
+    return;
+  }
+  // 各ページの JS は sessionStorage の管理者IDを見ているので、ファイルの内容に合わせておく
+  sessionStorage.setItem(ID_KEY, session.code);
+  sessionStorage.setItem(ROLE_KEY, session.role);
+  sessionStorage.setItem(NAME_KEY, session.name || '');
+
   /* ── ロール（02_design-distribution-sales-auth.md / 03_screen-design.md のロール別メニュー） ──
-     モック：URL に ?role=manager|accounting|staff を付けると切り替わり、
-     sessionStorage に保持して画面を移っても引き継ぐ（未指定は manager）。
-     API 接続時は GET /api/admin/me の role に置き換える。 */
-  var ROLE_KEY = 'hal_admin_role';
+     ログイン中アカウントの role（上の session.role）を使う。
+     本実装では GET /api/admin/me の role に置き換わる。 */
   var ROLE_LABEL = { manager: '支配人', accounting: '経理', staff: 'スタッフ' };
-  var role = null;
-  try {
-    role = new URLSearchParams(location.search).get('role');
-    if (ROLE_LABEL[role]) sessionStorage.setItem(ROLE_KEY, role);
-    else role = sessionStorage.getItem(ROLE_KEY);
-  } catch (e) {}
-  if (!ROLE_LABEL[role]) role = 'manager';
+  var role = session.role;
+  if (!ROLE_LABEL[role]) role = 'staff';   // 不明なロールは一番権限の狭い staff 扱い
 
   window.HalAdmin = {
     role: role,
@@ -62,7 +83,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     var userEl = document.getElementById('topbar-user');
-    if (userEl) userEl.textContent = (sessionStorage.getItem(ID_KEY) || 'admin') + '（' + ROLE_LABEL[role] + '）';
+    if (userEl) userEl.textContent = session.code + '（' + ROLE_LABEL[role] + '）';
 
     // ロールで見えるメニューを出し分け（項目が1つも残らない見出しも隠す）
     document.querySelectorAll('.sidebar__list').forEach(function (ul) {
@@ -85,10 +106,14 @@
     var logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', function () {
-        sessionStorage.removeItem(AUTH_KEY);
+        logoutBtn.disabled = true;
         sessionStorage.removeItem(ID_KEY);
         sessionStorage.removeItem(ROLE_KEY);
-        location.href = '../html/login.html';
+        sessionStorage.removeItem(NAME_KEY);
+        // ログイン状態ファイルをログアウトにしてからログイン画面へ（失敗してもログイン画面へは移る）
+        fetch('/mock-api/admin/auth/logout', { method: 'POST' })
+          .catch(function () {})
+          .then(function () { location.href = 'login.html?reason=logged_out'; });
       });
     }
 

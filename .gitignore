@@ -13,3 +13,6 @@ backend/*.exe
 # 管理画面のローカルDBファイル（tools/admin-dev-server.js が seed.json から作る。各自のPCだけのデータ）
 data/admin/db.json
 data/admin/db.json.tmp
+# 管理画面のログイン状態（tools/admin-dev-server.js が作る。各自のPCだけ）
+data/admin/session.json
+data/admin/session.json.tmp

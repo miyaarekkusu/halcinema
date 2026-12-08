@@ -48,38 +48,44 @@ G08 物販（`shop.html`）は G07 のマージ後に別ブランチで行う。
 - ロール外の画面を URL 直打ちで開いた場合は、ダッシュボードへ戻して **M03「この画面を開く権限がありません」** をトースト表示（`admin/admin-office.js`）。
 - トップバーのユーザー名の横にロールを表示する（例：`admin（スタッフ）`）。
 - ほかの画面から使えるよう `window.HalAdmin`（`role`／`roleLabel`／`can(roles)`）を公開した。
-- **ログインチェック（未ログインなら `html/login.html` へ）はそのまま残している。**
+- ロールは **ログイン中アカウントの `role`** を使う（PR #28 `feat/admin-login` で入ったログイン状態 `session.role`）。不明な値は一番権限の狭い staff 扱い。
+- ログインチェック（未ログインなら `admin/login.html` へ）は PR #28 の仕組みをそのまま使っている。
 
 #### ロールの切り替え方（モック）
 
-まだ管理者 API（`GET /api/admin/me`）が無いため、URL でロールを切り替える。
+`node tools/admin-dev-server.js` で起動し、`http://localhost:5600/admin/login.html` から、確かめたいロールのアカウントでログインし直す（パスワードは共通のテスト用 `TEST_PASSWORD`）。
 
-```
-admin/index.html?role=staff        … スタッフ
-admin/index.html?role=accounting   … 経理
-admin/index.html?role=manager      … 支配人（未指定時もこれ）
-```
+| ログインID | ロール |
+|-----------|--------|
+| `admin` / `manager02` | 支配人 |
+| `acct01` | 経理 |
+| `staff01` / `staff02` | スタッフ |
 
-- 一度指定すると `sessionStorage.hal_admin_role` に保存され、画面を移っても引き継ぐ。ログアウトで消える。
-- API 接続時は `admin-common.js` のロール決定部分を `/api/admin/me` の `role` に置き換えるだけでよい。
+（`data/admin/seed.json` の `admins`。`staff03` は無効アカウントなのでログインできない）
+
+- API 接続時は、ログイン状態の取得を `GET /api/admin/me` に置き換えれば、メニューの出し分けはそのまま動く。
+- **メニューを隠すのは画面上だけ。** バックエンドの各 API でもロールを確認し、権限が無ければ 403 を返す必要がある（[02 の API 一覧](02_design-distribution-sales-auth.md) のロール列）。
 
 #### 補足
 
 - `wip/admin-mock-backup` にあった同じ仕組みを参考に移植した（バックアップ側はログインチェックがコメントアウトされていたが、こちらでは有効のまま）。
+- 当初は `?role=staff` のように URL でロールを切り替えるモックにしていたが、PR #28 で実アカウントでのログインができたため削除した（2026-12-08）。
 - サイドバーに載っていない画面（今は `ticket.html`）はロール制限がかからず、ログインしていれば誰でも開ける。
 
 ### 1-3. 動作確認（2026-12-08）
 
-`node tools/admin-dev-server.js` で起動し、ヘッドレス Chrome で確認。JS エラーなし。
+`node tools/admin-dev-server.js` で起動し、ヘッドレス Chrome で各アカウントにログインして確認（PR #28 取り込み後）。JS エラーなし。
 
-| ロール | 開いた画面 | 結果 |
-|--------|-----------|------|
-| manager | gate.html | 全7項目表示、「窓口」がハイライト |
-| manager | goods.html | 「物販」がハイライト |
-| staff | gate.html / food.html | ダッシュボード・窓口・物販のみ表示 |
-| staff | sales.html | ダッシュボードへ戻され M03 トースト |
-| accounting | sales.html | ダッシュボード・売上・精算のみ表示 |
-| accounting | gate.html | ダッシュボードへ戻され M03 トースト |
+| ログイン | 開いた画面 | 結果 |
+|---------|-----------|------|
+| admin（支配人） | gate.html | 全7項目表示、「窓口」がハイライト |
+| admin（支配人） | goods.html | 「物販」がハイライト |
+| staff01（スタッフ） | gate.html / food.html | ダッシュボード・窓口・物販のみ表示 |
+| staff01（スタッフ） | sales.html | ダッシュボードへ戻され M03 トースト |
+| staff01（スタッフ） | settings.html?role=manager | URL でロールを変えられない（ダッシュボードへ戻される） |
+| acct01（経理） | sales.html | ダッシュボード・売上・精算のみ表示 |
+| acct01（経理） | gate.html | ダッシュボードへ戻され M03 トースト |
+| ログアウト後 | gate.html | `admin/login.html?reason=not_logged_in` へ |
 
 ---
 
