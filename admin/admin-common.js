@@ -2,6 +2,7 @@
    HAL CINEMA — admin-common.js
    管理者画面 各ページ共通スクリプト
    ・未ログインなら html/login.html へリダイレクト
+   ・ロール別のサイドバー出し分け／ロール外の画面はダッシュボードへ戻す（window.HalAdmin）
    ・サイドバーの現在地ハイライト／ログアウト／サブタブ切り替え
    ・QRコード読み取り（フルスクリーンモーダル）
    ・POSカート／座席変更マップの共通ロジック（window.AdminUI として公開）
@@ -15,13 +16,70 @@
     return;
   }
 
+  /* ── ロール（02_design-distribution-sales-auth.md / 03_screen-design.md のロール別メニュー） ──
+     モック：URL に ?role=manager|accounting|staff を付けると切り替わり、
+     sessionStorage に保持して画面を移っても引き継ぐ（未指定は manager）。
+     API 接続時は GET /api/admin/me の role に置き換える。 */
+  var ROLE_KEY = 'hal_admin_role';
+  var ROLE_LABEL = { manager: '支配人', accounting: '経理', staff: 'スタッフ' };
+  var role = null;
+  try {
+    role = new URLSearchParams(location.search).get('role');
+    if (ROLE_LABEL[role]) sessionStorage.setItem(ROLE_KEY, role);
+    else role = sessionStorage.getItem(ROLE_KEY);
+  } catch (e) {}
+  if (!ROLE_LABEL[role]) role = 'manager';
+
+  window.HalAdmin = {
+    role: role,
+    roleLabel: ROLE_LABEL[role],
+    can: function (roles) { return roles.indexOf(role) !== -1; },
+  };
+
+  // サイドバー項目がこのページを指しているか（物販は food / goods の両方で点灯させる）
+  function matchesPage(item, page) {
+    if (item.dataset.page === page) return true;
+    return !!item.dataset.also && item.dataset.also.split(',').indexOf(page) !== -1;
+  }
+
+  function allowedRoles(li) {
+    return li && li.dataset.roles ? li.dataset.roles.split(',') : null;
+  }
+
+  // ロール外の画面を開いた場合 → ダッシュボードへ戻して「権限がありません」（M03）
+  // ※ defer で読み込むため、この時点で DOM は組み上がっている
+  var currentPage = document.body.dataset.page;
+  var pageItem = Array.prototype.filter.call(document.querySelectorAll('.sidebar__item'), function (item) {
+    return matchesPage(item, currentPage);
+  })[0];
+  var pageRoles = allowedRoles(pageItem && pageItem.closest('li'));
+  if (pageRoles && pageRoles.indexOf(role) === -1) {
+    document.documentElement.style.visibility = 'hidden';
+    try { sessionStorage.setItem('hal_admin_flash', 'この画面を開く権限がありません'); } catch (e) {}
+    location.replace('index.html');
+    return;
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var userEl = document.getElementById('topbar-user');
-    if (userEl) userEl.textContent = sessionStorage.getItem(ID_KEY) || 'admin';
+    if (userEl) userEl.textContent = (sessionStorage.getItem(ID_KEY) || 'admin') + '（' + ROLE_LABEL[role] + '）';
 
-    var currentPage = document.body.dataset.page;
+    // ロールで見えるメニューを出し分け（項目が1つも残らない見出しも隠す）
+    document.querySelectorAll('.sidebar__list').forEach(function (ul) {
+      var visible = 0;
+      ul.querySelectorAll('li').forEach(function (li) {
+        var roles = allowedRoles(li);
+        var show = !roles || roles.indexOf(role) !== -1;
+        li.hidden = !show;
+        if (show) visible++;
+      });
+      ul.hidden = visible === 0;
+      var label = ul.previousElementSibling;
+      if (label && label.classList.contains('sidebar__section-label')) label.hidden = visible === 0;
+    });
+
     document.querySelectorAll('.sidebar__item').forEach(function (item) {
-      item.classList.toggle('sidebar__item--active', item.dataset.page === currentPage);
+      item.classList.toggle('sidebar__item--active', matchesPage(item, currentPage));
     });
 
     var logoutBtn = document.getElementById('logout-btn');
@@ -29,6 +87,7 @@
       logoutBtn.addEventListener('click', function () {
         sessionStorage.removeItem(AUTH_KEY);
         sessionStorage.removeItem(ID_KEY);
+        sessionStorage.removeItem(ROLE_KEY);
         location.href = '../html/login.html';
       });
     }

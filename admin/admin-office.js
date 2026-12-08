@@ -139,6 +139,15 @@
     setTimeout(openTabFromHash, 0);
     // 同じ画面内のリンク（#stock など）でもタブを切り替える
     window.addEventListener('hashchange', openTabFromHash);
+
+    // ロール外の画面から戻されたとき（M03）のメッセージ（admin-common.js が保存）
+    try {
+      var flash = sessionStorage.getItem('hal_admin_flash');
+      if (flash) {
+        sessionStorage.removeItem('hal_admin_flash');
+        toast(flash, 'error');
+      }
+    } catch (e) {}
   });
 
   /* ── フォームのエラー表示 ── */
