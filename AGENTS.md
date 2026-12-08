@@ -61,7 +61,7 @@ halcinema/
 │   └── sample.html       → 新規ページ作成用テンプレート
 ├── data/
 │   └── movies.json   → 旧・映画データ。**現在は使っていない**（DBへ移行済み。参照しないこと）
-├── admin/            → 管理者画面（html/login.html からログインして遷移）
+├── admin/            → 管理者画面（admin/login.html の管理者ログインから入る）
 │   ├── admin.css          → 管理者画面共通CSS
 │   ├── admin-common.js    → 認証ガード・ログアウト・サイドバー・QRテスト共通JS
 │   ├── index.html         → ダッシュボード（情報表示のみ）
