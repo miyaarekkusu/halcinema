@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>管理者ログイン | HAL CINEMA 管理者画面</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="login-page">
+
+  <!-- 管理者専用ログイン（画面設計書 No.25「画面設計書(管理者ログイン)」）。会員ログイン（html/login.html）とは別画面 -->
+  <main class="login-card">
+    <div class="login-card__brand">HAL CINEMA</div>
+    <div class="login-card__sub">管理者画面</div>
+    <h1 class="login-card__title">管理者ログイン</h1>
+
+    <!-- 管理画面から戻されたときの警告・ログアウト時のお知らせ -->
+    <div class="login-card__notice" id="login-notice" role="status" hidden></div>
+
+    <form id="admin-login-form" novalidate>
+      <div class="form-alert" id="login-alert" role="alert" hidden></div>
+
+      <div class="form-field">
+        <label for="login-code">管理者ID<span class="req">*</span></label>
+        <input id="login-code" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false">
+      </div>
+
+      <div class="form-field">
+        <label for="login-password">パスワード<span class="req">*</span></label>
+        <div class="login-card__pw">
+          <input id="login-password" type="password" autocomplete="current-password">
+          <button type="button" class="login-card__pw-toggle" id="pw-toggle" aria-controls="login-password" aria-pressed="false">表示</button>
+        </div>
+      </div>
+
+      <button type="submit" class="toolbar__btn toolbar__btn--primary login-card__submit" id="login-btn">ログイン</button>
+    </form>
+
+    <!-- ▼▼ テスト用（本実装では削除すること） ▼▼ -->
+    <div class="login-card__test">
+      <button type="button" class="login-card__dev" id="test-fill-btn">テスト用のログインID・パスワードを入力</button>
+      <p class="login-card__test-note">※ テスト用のボタンです。管理者ID「admin」（支配人）とテスト用パスワードを入力します。<b>本実装では削除すること。</b></p>
+    </div>
+    <!-- ▲▲ テスト用ここまで ▲▲ -->
+
+    <div class="login-card__foot">
+      <a href="../html/login.html" id="member-login-link">会員の方はこちら →</a>
+    </div>
+  </main>
+
+  <script src="admin-login.js" defer></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
    halcinema 管理画面 ローカル開発サーバー（Node.js のみ・追加インストール不要）
 
    起動：  node tools/admin-dev-server.js
-   開く：  http://localhost:5600/html/login.html
+   開く：  http://localhost:5600/admin/login.html（管理者ログイン）
 
    ・リポジトリ全体をそのまま配信する（Live Server の代わり）
    ・管理画面のテストデータを「DBファイル」data/admin/db.json に読み書きする
@@ -12,6 +12,10 @@
        GET  /mock-api/admin/db              … DB全体を返す
        PUT  /mock-api/admin/db/{collection} … その項目をまるごと置き換えて保存
        POST /mock-api/admin/reset           … seed.json の内容に戻す
+   ・ログイン状態をファイル data/admin/session.json に読み書きする（.gitignore 済み）
+       GET  /mock-api/admin/session         … ログイン状態を返す（{ logged_in, code, name, role, ... }）
+       POST /mock-api/admin/auth/login      … { code, password } で認証し、ログイン状態にする
+       POST /mock-api/admin/auth/logout     … ログアウト状態にする
 
    ※ ローカル確認専用。develop に上げるときはサーバー（Go API）保存に切り替える
    ============================================================ */
@@ -23,6 +27,9 @@ const PORT = Number(process.env.PORT) || 5600;
 const ROOT = path.resolve(__dirname, '..');
 const SEED = path.join(ROOT, 'data', 'admin', 'seed.json');
 const DB = path.join(ROOT, 'data', 'admin', 'db.json');
+const SESSION = path.join(ROOT, 'data', 'admin', 'session.json');
+// 【テスト用】管理者のパスワード（パスワードはまだ保存していないため全員共通。本実装では削除する）
+const TEST_PASSWORD = 'halcinema2025';
 
 // 画面から書き換えてよい項目（在庫〜清掃・日次締め・管理者・作品・配給会社・契約・配給精算）。増やすときはここに足す
 const WRITABLE = ['goods', 'stock_logs', 'shifts', 'cleaning', 'issues', 'closings', 'admins',
@@ -59,6 +66,23 @@ function saveDb(db) {
   fs.renameSync(tmp, DB);
 }
 
+/* ── ログイン状態（session.json） ── */
+function loadSession() {
+  try { return JSON.parse(fs.readFileSync(SESSION, 'utf8')); } catch (e) { return { logged_in: false }; }
+}
+
+function saveSession(session) {
+  const tmp = SESSION + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(session, null, 1) + '\n');
+  fs.renameSync(tmp, SESSION);
+}
+
+function nowLabel() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
 function sendJson(res, status, body) {
   res.writeHead(status, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(body));
@@ -87,6 +111,31 @@ async function handleApi(req, res, pathname) {
       fs.copyFileSync(SEED, DB);
       console.log('[db] テストデータに戻しました');
       return sendJson(res, 200, loadDb());
+    }
+    if (req.method === 'GET' && pathname === '/mock-api/admin/session') {
+      return sendJson(res, 200, loadSession());
+    }
+    if (req.method === 'POST' && pathname === '/mock-api/admin/auth/login') {
+      let body;
+      try { body = JSON.parse(await readBody(req)); } catch (e) { return sendJson(res, 400, { error: 'JSON の形式が正しくありません' }); }
+      const db = loadDb();
+      const admin = (db.admins || []).find(a => a.code === String(body.code || ''));
+      // ID違い・パスワード違い・無効アカウントは同じ答えにする（M01）
+      if (!admin || !admin.active || body.password !== TEST_PASSWORD) {
+        return sendJson(res, 401, { error: 'M01' });
+      }
+      admin.last_login_at = nowLabel();
+      saveDb(db);
+      const session = { logged_in: true, code: admin.code, name: admin.name, role: admin.role, login_at: new Date().toISOString() };
+      saveSession(session);
+      console.log('[session] ログイン：' + admin.code);
+      return sendJson(res, 200, session);
+    }
+    if (req.method === 'POST' && pathname === '/mock-api/admin/auth/logout') {
+      const prev = loadSession();
+      saveSession({ logged_in: false, code: prev.code || null, logout_at: new Date().toISOString() });
+      console.log('[session] ログアウト' + (prev.code ? '：' + prev.code : ''));
+      return sendJson(res, 200, { ok: true });
     }
     const m = pathname.match(/^\/mock-api\/admin\/db\/([a-z_]+)$/);
     if (req.method === 'PUT' && m) {
@@ -125,15 +174,16 @@ function serveStatic(req, res, pathname) {
 const server = http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
   if (pathname.startsWith('/mock-api/')) return handleApi(req, res, pathname);
-  if (pathname === '/') { res.writeHead(302, { Location: '/html/login.html' }); res.end(); return; }
+  if (pathname === '/') { res.writeHead(302, { Location: '/admin/login.html' }); res.end(); return; }
   serveStatic(req, res, pathname);
 });
 
 server.listen(PORT, '127.0.0.1', () => {
   loadDb();
   console.log('halcinema 管理画面 開発サーバー起動');
-  console.log('  ログイン：   http://localhost:' + PORT + '/html/login.html');
+  console.log('  管理者ログイン：http://localhost:' + PORT + '/admin/login.html');
   console.log('  管理画面：   http://localhost:' + PORT + '/admin/index.html');
   console.log('  DBファイル： ' + path.relative(ROOT, DB));
+  console.log('  ログイン状態：' + path.relative(ROOT, SESSION) + '（' + (loadSession().logged_in ? 'ログイン中' : 'ログアウト') + '）');
   console.log('止めるときは Ctrl + C');
 });

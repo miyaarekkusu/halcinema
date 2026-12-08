@@ -154,28 +154,7 @@
       }
     });
 
-    // 管理者ログイン（暫定：クライアント側で判定。サーバー側に管理者APIができ次第置き換える）
-    const ADMIN_CREDENTIALS = [{ id: 'admin', password: 'halcinema2025' }];
-
-    function goToAdmin(id) {
-      sessionStorage.setItem('hal_admin_authed', 'true');
-      sessionStorage.setItem('hal_admin_id', id);
-      location.href = '../admin/index.html';
-    }
-
-    // 【開発用】管理者IDの自動入力ボタン（localhost で開いたときだけ表示。本番では出ない）
-    if (['localhost', '127.0.0.1'].includes(location.hostname)) {
-      const devBtn = document.createElement('button');
-      devBtn.type = 'button';
-      devBtn.className = 'btn';
-      devBtn.textContent = '【開発用】管理者でログイン情報を入力';
-      devBtn.style.cssText = 'width:100%;margin-top:10px;border:1px dashed #facc15;color:#facc15;background:transparent;';
-      devBtn.addEventListener('click', function () {
-        document.getElementById('email').value = ADMIN_CREDENTIALS[0].id;
-        document.getElementById('password').value = ADMIN_CREDENTIALS[0].password;
-      });
-      document.querySelector('.auth-submit').after(devBtn);
-    }
+    // ※ 管理者ログインは別画面（admin/login.html）に分けた
 
     // ログインフォーム送信
     document.querySelector('.auth-form').addEventListener('submit', async function (e) {
@@ -183,13 +162,6 @@
 
       const email    = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-
-      // 管理者IDでのログインはクライアント側で判定して管理者画面へ
-      const isAdmin = ADMIN_CREDENTIALS.some(function (c) { return c.id === email && c.password === password; });
-      if (isAdmin) {
-        goToAdmin(email);
-        return;
-      }
 
       const submitBtn = document.getElementById('submit-btn') || document.querySelector('.auth-submit');
       if (submitBtn) submitBtn.disabled = true;
