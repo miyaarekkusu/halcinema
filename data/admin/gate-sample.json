@@ -1,0 +1,2747 @@
+{
+ "_about": "G07 窓口（admin/gate.html）専用のテストデータ。seed.json とは分けて、窓口専用のファイルにしている（docs/admin/05_gate.md 4-6）。作品・スクリーン・使用不可の席は seed.json の movies / screens / issues を使う。",
+ "layouts": {
+  "1": {
+   "rows": "ABCDEFGHIJ",
+   "cols": 12
+  },
+  "2": {
+   "rows": "ABCDEFGH",
+   "cols": 10
+  },
+  "3": {
+   "rows": "ABCDEFGHIJ",
+   "cols": 15
+  }
+ },
+ "shows": [
+  {
+   "id": 1,
+   "date": "2026-12-02",
+   "start": "09:30",
+   "end": "11:23",
+   "movie_id": 2,
+   "screen_id": 1
+  },
+  {
+   "id": 2,
+   "date": "2026-12-02",
+   "start": "12:00",
+   "end": "14:05",
+   "movie_id": 1,
+   "screen_id": 3
+  },
+  {
+   "id": 3,
+   "date": "2026-12-02",
+   "start": "13:50",
+   "end": "16:02",
+   "movie_id": 7,
+   "screen_id": 2
+  },
+  {
+   "id": 4,
+   "date": "2026-12-02",
+   "start": "14:40",
+   "end": "16:33",
+   "movie_id": 2,
+   "screen_id": 1
+  },
+  {
+   "id": 5,
+   "date": "2026-12-02",
+   "start": "15:20",
+   "end": "17:25",
+   "movie_id": 1,
+   "screen_id": 3
+  },
+  {
+   "id": 6,
+   "date": "2026-12-02",
+   "start": "17:30",
+   "end": "19:42",
+   "movie_id": 7,
+   "screen_id": 2
+  },
+  {
+   "id": 7,
+   "date": "2026-12-03",
+   "start": "10:00",
+   "end": "11:53",
+   "movie_id": 2,
+   "screen_id": 1
+  }
+ ],
+ "reservations": [
+  {
+   "id": 1,
+   "no": "HAL-483920",
+   "show_id": 4,
+   "name": "山田 太郎",
+   "guest": false,
+   "seats": [
+    "G-5",
+    "G-6"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-FB4BA42CEC95FCFA",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 2,
+   "no": "HAL-483915",
+   "show_id": 4,
+   "name": "佐藤 花子",
+   "guest": false,
+   "seats": [
+    "D-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-B67D022B108D10B9",
+    "status": 2,
+    "used_at": "14:27"
+   }
+  },
+  {
+   "id": 3,
+   "no": "HAL-483901",
+   "show_id": 4,
+   "name": "鈴木 一郎",
+   "guest": true,
+   "seats": [
+    "H-2"
+   ],
+   "status": 2,
+   "ticket": {
+    "qr": "QR-274BB6F7EBDA6030",
+    "status": 3,
+    "used_at": null
+   }
+  },
+  {
+   "id": 4,
+   "no": "HAL-483950",
+   "show_id": 7,
+   "name": "中村 結衣",
+   "guest": false,
+   "seats": [
+    "E-6",
+    "E-7",
+    "E-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-1CCE9014DC09CABE",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 5,
+   "no": "HAL-483870",
+   "show_id": 2,
+   "name": "小林 蓮",
+   "guest": false,
+   "seats": [
+    "F-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-32A76B1D7EF6432E",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 6,
+   "no": "HAL-483990",
+   "show_id": 6,
+   "name": "高橋 翔",
+   "guest": false,
+   "seats": [
+    "F-5",
+    "F-6"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-43ED988B4FEF8798",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 7,
+   "no": "HAL-483880",
+   "show_id": 3,
+   "name": "伊藤 美咲",
+   "guest": false,
+   "seats": [
+    "H-1"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-1D74C56BFADB7704",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 8,
+   "no": "HAL-948347",
+   "show_id": 1,
+   "name": "森 葵",
+   "guest": true,
+   "seats": [
+    "H-4",
+    "H-5"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-8516CE02525A41E1",
+    "status": 2,
+    "used_at": "09:21"
+   }
+  },
+  {
+   "id": 9,
+   "no": "HAL-608116",
+   "show_id": 1,
+   "name": "吉田 大輔",
+   "guest": false,
+   "seats": [
+    "H-11",
+    "H-12"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-95014B8A8BAD272B",
+    "status": 2,
+    "used_at": "09:16"
+   }
+  },
+  {
+   "id": 10,
+   "no": "HAL-950921",
+   "show_id": 1,
+   "name": "森 湊",
+   "guest": false,
+   "seats": [
+    "D-1",
+    "D-2"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-48F6247663C4A1B8",
+    "status": 2,
+    "used_at": "09:25"
+   }
+  },
+  {
+   "id": 11,
+   "no": "HAL-628988",
+   "show_id": 1,
+   "name": "加藤 太郎",
+   "guest": false,
+   "seats": [
+    "E-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-3FF0B2DA58E19840",
+    "status": 2,
+    "used_at": "09:34"
+   }
+  },
+  {
+   "id": 12,
+   "no": "HAL-516331",
+   "show_id": 1,
+   "name": "伊藤 芽依",
+   "guest": false,
+   "seats": [
+    "D-3",
+    "D-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-D91BFD2AA81E7757",
+    "status": 2,
+    "used_at": "09:31"
+   }
+  },
+  {
+   "id": 13,
+   "no": "HAL-990095",
+   "show_id": 1,
+   "name": "佐藤 湊",
+   "guest": false,
+   "seats": [
+    "I-4",
+    "I-5",
+    "I-6",
+    "I-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-FECB1C7EB819D111",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 14,
+   "no": "HAL-304866",
+   "show_id": 1,
+   "name": "加藤 凛",
+   "guest": true,
+   "seats": [
+    "A-11",
+    "A-12"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-5661CBB0C2566940",
+    "status": 2,
+    "used_at": "09:17"
+   }
+  },
+  {
+   "id": 15,
+   "no": "HAL-705902",
+   "show_id": 1,
+   "name": "中村 美咲",
+   "guest": false,
+   "seats": [
+    "A-7",
+    "A-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-F3C8210FD41752AB",
+    "status": 2,
+    "used_at": "09:24"
+   }
+  },
+  {
+   "id": 16,
+   "no": "HAL-261908",
+   "show_id": 1,
+   "name": "山崎 美咲",
+   "guest": false,
+   "seats": [
+    "C-1",
+    "C-2",
+    "C-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-B141135A09FA17E7",
+    "status": 2,
+    "used_at": "09:16"
+   }
+  },
+  {
+   "id": 17,
+   "no": "HAL-333470",
+   "show_id": 1,
+   "name": "高橋 さくら",
+   "guest": true,
+   "seats": [
+    "J-1",
+    "J-2"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-C6B4A0D9D3D756A2",
+    "status": 2,
+    "used_at": "09:21"
+   }
+  },
+  {
+   "id": 18,
+   "no": "HAL-895150",
+   "show_id": 1,
+   "name": "中村 芽依",
+   "guest": false,
+   "seats": [
+    "G-4",
+    "G-5",
+    "G-6"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-8149E7EE1FDF57FE",
+    "status": 2,
+    "used_at": "09:24"
+   }
+  },
+  {
+   "id": 19,
+   "no": "HAL-484167",
+   "show_id": 1,
+   "name": "吉田 大輔",
+   "guest": false,
+   "seats": [
+    "F-4",
+    "F-5"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-0982C81278571FB3",
+    "status": 2,
+    "used_at": "09:25"
+   }
+  },
+  {
+   "id": 20,
+   "no": "HAL-797654",
+   "show_id": 1,
+   "name": "清水 結衣",
+   "guest": false,
+   "seats": [
+    "E-1",
+    "E-2",
+    "E-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-0BF569A6ECB74A7C",
+    "status": 2,
+    "used_at": "09:16"
+   }
+  },
+  {
+   "id": 21,
+   "no": "HAL-684714",
+   "show_id": 1,
+   "name": "木村 拓海",
+   "guest": false,
+   "seats": [
+    "H-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-6F81EF230086C7E0",
+    "status": 2,
+    "used_at": "09:34"
+   }
+  },
+  {
+   "id": 22,
+   "no": "HAL-436905",
+   "show_id": 1,
+   "name": "森 拓海",
+   "guest": false,
+   "seats": [
+    "G-2",
+    "G-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-D46987EF30E39880",
+    "status": 2,
+    "used_at": "09:19"
+   }
+  },
+  {
+   "id": 23,
+   "no": "HAL-791001",
+   "show_id": 1,
+   "name": "井上 大輔",
+   "guest": true,
+   "seats": [
+    "A-1",
+    "A-2",
+    "A-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-B4B989B76F291A63",
+    "status": 2,
+    "used_at": "09:19"
+   }
+  },
+  {
+   "id": 24,
+   "no": "HAL-137447",
+   "show_id": 1,
+   "name": "井上 陽菜",
+   "guest": true,
+   "seats": [
+    "E-11",
+    "E-12"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-F7D8CDDA9A30CECE",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 25,
+   "no": "HAL-470280",
+   "show_id": 1,
+   "name": "吉田 健太",
+   "guest": false,
+   "seats": [
+    "J-3",
+    "J-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-E167D87CAC5EEA8E",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 26,
+   "no": "HAL-758418",
+   "show_id": 1,
+   "name": "佐々木 翔",
+   "guest": false,
+   "seats": [
+    "B-5",
+    "B-6"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-0014D11880CF0D9A",
+    "status": 2,
+    "used_at": "09:17"
+   }
+  },
+  {
+   "id": 27,
+   "no": "HAL-320757",
+   "show_id": 1,
+   "name": "山田 大輔",
+   "guest": false,
+   "seats": [
+    "E-6",
+    "E-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-A12C35F19F0FD0A2",
+    "status": 2,
+    "used_at": "09:32"
+   }
+  },
+  {
+   "id": 28,
+   "no": "HAL-916874",
+   "show_id": 1,
+   "name": "林 翔",
+   "guest": false,
+   "seats": [
+    "D-5",
+    "D-6"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-355CADF152488C43",
+    "status": 2,
+    "used_at": "09:20"
+   }
+  },
+  {
+   "id": 29,
+   "no": "HAL-761486",
+   "show_id": 1,
+   "name": "山田 太郎",
+   "guest": true,
+   "seats": [
+    "I-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-9FF347EEDB6965F6",
+    "status": 2,
+    "used_at": "09:25"
+   }
+  },
+  {
+   "id": 30,
+   "no": "HAL-611346",
+   "show_id": 1,
+   "name": "鈴木 花子",
+   "guest": true,
+   "seats": [
+    "B-1",
+    "B-2",
+    "B-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-8474E8595E116632",
+    "status": 2,
+    "used_at": "09:27"
+   }
+  },
+  {
+   "id": 31,
+   "no": "HAL-327560",
+   "show_id": 1,
+   "name": "森 美咲",
+   "guest": false,
+   "seats": [
+    "J-6",
+    "J-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-70E5AC0CB9E8DB07",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 32,
+   "no": "HAL-594448",
+   "show_id": 1,
+   "name": "加藤 悠真",
+   "guest": false,
+   "seats": [
+    "C-5",
+    "C-6",
+    "C-7",
+    "C-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-E412DF98C4285A5F",
+    "status": 2,
+    "used_at": "09:17"
+   }
+  },
+  {
+   "id": 33,
+   "no": "HAL-554908",
+   "show_id": 2,
+   "name": "高橋 湊",
+   "guest": false,
+   "seats": [
+    "A-2",
+    "A-3",
+    "A-4",
+    "A-5"
+   ],
+   "status": 2,
+   "ticket": {
+    "qr": "QR-A051556402480860",
+    "status": 3,
+    "used_at": null
+   }
+  },
+  {
+   "id": 34,
+   "no": "HAL-928657",
+   "show_id": 2,
+   "name": "山本 陽菜",
+   "guest": false,
+   "seats": [
+    "B-10",
+    "B-11"
+   ],
+   "status": 2,
+   "ticket": {
+    "qr": "QR-4F9DD7D2FC63BC20",
+    "status": 3,
+    "used_at": null
+   }
+  },
+  {
+   "id": 35,
+   "no": "HAL-793809",
+   "show_id": 2,
+   "name": "井上 大輔",
+   "guest": false,
+   "seats": [
+    "C-8",
+    "C-9",
+    "C-10",
+    "C-11"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-7AD0A312ACFA3759",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 36,
+   "no": "HAL-539636",
+   "show_id": 2,
+   "name": "中村 凛",
+   "guest": false,
+   "seats": [
+    "J-11",
+    "J-12",
+    "J-13",
+    "J-14"
+   ],
+   "status": 2,
+   "ticket": {
+    "qr": "QR-91F273A57445AE97",
+    "status": 3,
+    "used_at": null
+   }
+  },
+  {
+   "id": 37,
+   "no": "HAL-244263",
+   "show_id": 2,
+   "name": "林 太郎",
+   "guest": false,
+   "seats": [
+    "A-9",
+    "A-10",
+    "A-11",
+    "A-12"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-77C525397B743E6F",
+    "status": 2,
+    "used_at": "11:50"
+   }
+  },
+  {
+   "id": 38,
+   "no": "HAL-573762",
+   "show_id": 2,
+   "name": "山崎 翔",
+   "guest": false,
+   "seats": [
+    "E-10",
+    "E-11"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-8E56B1A55866D0A8",
+    "status": 2,
+    "used_at": "11:53"
+   }
+  },
+  {
+   "id": 39,
+   "no": "HAL-831603",
+   "show_id": 2,
+   "name": "山本 蓮",
+   "guest": false,
+   "seats": [
+    "H-1",
+    "H-2"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-0CB03FE2FC9F1E2C",
+    "status": 2,
+    "used_at": "12:02"
+   }
+  },
+  {
+   "id": 40,
+   "no": "HAL-596289",
+   "show_id": 2,
+   "name": "松本 凛",
+   "guest": false,
+   "seats": [
+    "D-4",
+    "D-5"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-E2A32169622B355B",
+    "status": 2,
+    "used_at": "11:58"
+   }
+  },
+  {
+   "id": 41,
+   "no": "HAL-161638",
+   "show_id": 2,
+   "name": "田中 蓮",
+   "guest": false,
+   "seats": [
+    "E-8",
+    "E-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-44513B3F3162607B",
+    "status": 2,
+    "used_at": "11:57"
+   }
+  },
+  {
+   "id": 42,
+   "no": "HAL-832192",
+   "show_id": 2,
+   "name": "林 健太",
+   "guest": false,
+   "seats": [
+    "G-1",
+    "G-2",
+    "G-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-E295970318CF2B01",
+    "status": 2,
+    "used_at": "12:04"
+   }
+  },
+  {
+   "id": 43,
+   "no": "HAL-280799",
+   "show_id": 2,
+   "name": "渡辺 葵",
+   "guest": true,
+   "seats": [
+    "H-10",
+    "H-11"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-8E6C4A4D2A8583A8",
+    "status": 2,
+    "used_at": "12:04"
+   }
+  },
+  {
+   "id": 44,
+   "no": "HAL-413246",
+   "show_id": 2,
+   "name": "清水 太郎",
+   "guest": false,
+   "seats": [
+    "B-2",
+    "B-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-2B7EC42F9136070E",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 45,
+   "no": "HAL-152210",
+   "show_id": 2,
+   "name": "伊藤 さくら",
+   "guest": false,
+   "seats": [
+    "D-12",
+    "D-13",
+    "D-14"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-35F4CEA582F15992",
+    "status": 2,
+    "used_at": "12:01"
+   }
+  },
+  {
+   "id": 46,
+   "no": "HAL-652983",
+   "show_id": 2,
+   "name": "渡辺 蓮",
+   "guest": false,
+   "seats": [
+    "B-12",
+    "B-13",
+    "B-14",
+    "B-15"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-1E9C9E696957E12A",
+    "status": 2,
+    "used_at": "11:47"
+   }
+  },
+  {
+   "id": 47,
+   "no": "HAL-947258",
+   "show_id": 2,
+   "name": "高橋 凛",
+   "guest": false,
+   "seats": [
+    "J-3",
+    "J-4",
+    "J-5",
+    "J-6"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-2A1C49F7DC445FBD",
+    "status": 2,
+    "used_at": "12:00"
+   }
+  },
+  {
+   "id": 48,
+   "no": "HAL-593433",
+   "show_id": 2,
+   "name": "佐々木 蓮",
+   "guest": false,
+   "seats": [
+    "A-5"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-CFEA7BB801873B5E",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 49,
+   "no": "HAL-466317",
+   "show_id": 2,
+   "name": "小林 太郎",
+   "guest": false,
+   "seats": [
+    "J-10",
+    "J-11"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-74D3DBE2B42C28FA",
+    "status": 2,
+    "used_at": "11:55"
+   }
+  },
+  {
+   "id": 50,
+   "no": "HAL-766112",
+   "show_id": 2,
+   "name": "山田 蓮",
+   "guest": true,
+   "seats": [
+    "F-12",
+    "F-13"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-716BE40F71F2DAA4",
+    "status": 2,
+    "used_at": "11:46"
+   }
+  },
+  {
+   "id": 51,
+   "no": "HAL-691275",
+   "show_id": 2,
+   "name": "清水 太郎",
+   "guest": false,
+   "seats": [
+    "J-14",
+    "J-15"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-BECF5362EFD65CDB",
+    "status": 2,
+    "used_at": "12:01"
+   }
+  },
+  {
+   "id": 52,
+   "no": "HAL-256622",
+   "show_id": 2,
+   "name": "清水 湊",
+   "guest": false,
+   "seats": [
+    "I-2",
+    "I-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-6FE8A455FE69D215",
+    "status": 2,
+    "used_at": "12:02"
+   }
+  },
+  {
+   "id": 53,
+   "no": "HAL-851509",
+   "show_id": 2,
+   "name": "山田 健太",
+   "guest": true,
+   "seats": [
+    "H-4",
+    "H-5"
+   ],
+   "status": 2,
+   "ticket": {
+    "qr": "QR-E4C96D240AEED12C",
+    "status": 3,
+    "used_at": null
+   }
+  },
+  {
+   "id": 54,
+   "no": "HAL-748068",
+   "show_id": 2,
+   "name": "小林 葵",
+   "guest": true,
+   "seats": [
+    "C-5",
+    "C-6",
+    "C-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-A501AF25C247E658",
+    "status": 2,
+    "used_at": "11:59"
+   }
+  },
+  {
+   "id": 55,
+   "no": "HAL-520879",
+   "show_id": 2,
+   "name": "加藤 葵",
+   "guest": false,
+   "seats": [
+    "F-3",
+    "F-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-6EBE1FE1398769E9",
+    "status": 2,
+    "used_at": "11:45"
+   }
+  },
+  {
+   "id": 56,
+   "no": "HAL-166777",
+   "show_id": 2,
+   "name": "吉田 さくら",
+   "guest": false,
+   "seats": [
+    "E-13"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-06434D991F1B7B3F",
+    "status": 2,
+    "used_at": "11:45"
+   }
+  },
+  {
+   "id": 57,
+   "no": "HAL-410196",
+   "show_id": 2,
+   "name": "吉田 花子",
+   "guest": false,
+   "seats": [
+    "E-14",
+    "E-15"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-919E9EA73F67CC41",
+    "status": 2,
+    "used_at": "11:47"
+   }
+  },
+  {
+   "id": 58,
+   "no": "HAL-109279",
+   "show_id": 2,
+   "name": "田中 凛",
+   "guest": false,
+   "seats": [
+    "I-5"
+   ],
+   "status": 2,
+   "ticket": {
+    "qr": "QR-92B5CBF913EEFC17",
+    "status": 3,
+    "used_at": null
+   }
+  },
+  {
+   "id": 59,
+   "no": "HAL-595363",
+   "show_id": 2,
+   "name": "鈴木 湊",
+   "guest": false,
+   "seats": [
+    "G-13",
+    "G-14"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-CC40A934EA226D22",
+    "status": 2,
+    "used_at": "11:51"
+   }
+  },
+  {
+   "id": 60,
+   "no": "HAL-354345",
+   "show_id": 2,
+   "name": "伊藤 陽菜",
+   "guest": false,
+   "seats": [
+    "A-14",
+    "A-15"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-AEB485D11E20B019",
+    "status": 2,
+    "used_at": "12:01"
+   }
+  },
+  {
+   "id": 61,
+   "no": "HAL-793261",
+   "show_id": 2,
+   "name": "森 花子",
+   "guest": false,
+   "seats": [
+    "G-7",
+    "G-8",
+    "G-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-0AD4E4D80267DDFE",
+    "status": 2,
+    "used_at": "11:58"
+   }
+  },
+  {
+   "id": 62,
+   "no": "HAL-138671",
+   "show_id": 2,
+   "name": "山本 太郎",
+   "guest": true,
+   "seats": [
+    "C-13",
+    "C-14",
+    "C-15"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-5C15DBC1D98EB5C2",
+    "status": 2,
+    "used_at": "11:46"
+   }
+  },
+  {
+   "id": 63,
+   "no": "HAL-801273",
+   "show_id": 3,
+   "name": "山本 翔",
+   "guest": false,
+   "seats": [
+    "C-3",
+    "C-4",
+    "C-5",
+    "C-6"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-87D6BA32CAB808EE",
+    "status": 2,
+    "used_at": "13:44"
+   }
+  },
+  {
+   "id": 64,
+   "no": "HAL-780751",
+   "show_id": 3,
+   "name": "渡辺 陽菜",
+   "guest": false,
+   "seats": [
+    "D-1",
+    "D-2",
+    "D-3",
+    "D-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-EDB25A50602DFF14",
+    "status": 2,
+    "used_at": "13:39"
+   }
+  },
+  {
+   "id": 65,
+   "no": "HAL-156181",
+   "show_id": 3,
+   "name": "田中 拓海",
+   "guest": false,
+   "seats": [
+    "G-6",
+    "G-7",
+    "G-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-938C6BC04AC64E45",
+    "status": 2,
+    "used_at": "13:38"
+   }
+  },
+  {
+   "id": 66,
+   "no": "HAL-215909",
+   "show_id": 3,
+   "name": "木村 湊",
+   "guest": false,
+   "seats": [
+    "G-1",
+    "G-2",
+    "G-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-057D81542E37C216",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 67,
+   "no": "HAL-419754",
+   "show_id": 3,
+   "name": "佐藤 健太",
+   "guest": false,
+   "seats": [
+    "B-6",
+    "B-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-C9F66C1F4B7F4279",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 68,
+   "no": "HAL-733400",
+   "show_id": 3,
+   "name": "吉田 悠真",
+   "guest": false,
+   "seats": [
+    "A-1",
+    "A-2"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-2E37E94D98F60D40",
+    "status": 2,
+    "used_at": "13:54"
+   }
+  },
+  {
+   "id": 69,
+   "no": "HAL-858087",
+   "show_id": 3,
+   "name": "鈴木 翔",
+   "guest": false,
+   "seats": [
+    "C-7",
+    "C-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-6CAA3B5718371F88",
+    "status": 2,
+    "used_at": "13:40"
+   }
+  },
+  {
+   "id": 70,
+   "no": "HAL-567842",
+   "show_id": 3,
+   "name": "吉田 凛",
+   "guest": false,
+   "seats": [
+    "E-1",
+    "E-2"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-ED787C64D9FA471F",
+    "status": 2,
+    "used_at": "13:44"
+   }
+  },
+  {
+   "id": 71,
+   "no": "HAL-274512",
+   "show_id": 3,
+   "name": "山本 蓮",
+   "guest": false,
+   "seats": [
+    "H-3",
+    "H-4",
+    "H-5"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-A431C08330B389E7",
+    "status": 2,
+    "used_at": "13:51"
+   }
+  },
+  {
+   "id": 72,
+   "no": "HAL-382048",
+   "show_id": 3,
+   "name": "高橋 太郎",
+   "guest": false,
+   "seats": [
+    "E-4",
+    "E-5"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-5D90D6884948A8C7",
+    "status": 2,
+    "used_at": "13:50"
+   }
+  },
+  {
+   "id": 73,
+   "no": "HAL-598038",
+   "show_id": 3,
+   "name": "山田 芽依",
+   "guest": true,
+   "seats": [
+    "A-4",
+    "A-5"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-32FC3F1C1720A2DE",
+    "status": 2,
+    "used_at": "13:43"
+   }
+  },
+  {
+   "id": 74,
+   "no": "HAL-208365",
+   "show_id": 3,
+   "name": "佐藤 拓海",
+   "guest": true,
+   "seats": [
+    "B-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-42412B23D873CD71",
+    "status": 2,
+    "used_at": "13:50"
+   }
+  },
+  {
+   "id": 75,
+   "no": "HAL-439291",
+   "show_id": 3,
+   "name": "鈴木 美咲",
+   "guest": true,
+   "seats": [
+    "F-6",
+    "F-7",
+    "F-8",
+    "F-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-FF1B9A8F402B0DE7",
+    "status": 2,
+    "used_at": "13:35"
+   }
+  },
+  {
+   "id": 76,
+   "no": "HAL-829842",
+   "show_id": 3,
+   "name": "田中 悠真",
+   "guest": false,
+   "seats": [
+    "H-7",
+    "H-8",
+    "H-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-CF32A9FD4B4494C0",
+    "status": 2,
+    "used_at": "13:53"
+   }
+  },
+  {
+   "id": 77,
+   "no": "HAL-786648",
+   "show_id": 3,
+   "name": "渡辺 湊",
+   "guest": true,
+   "seats": [
+    "F-1",
+    "F-2"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-2788C9878E749DBC",
+    "status": 2,
+    "used_at": "13:37"
+   }
+  },
+  {
+   "id": 78,
+   "no": "HAL-914482",
+   "show_id": 4,
+   "name": "木村 健太",
+   "guest": true,
+   "seats": [
+    "E-7",
+    "E-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-827F215B8F571648",
+    "status": 2,
+    "used_at": "14:29"
+   }
+  },
+  {
+   "id": 79,
+   "no": "HAL-244233",
+   "show_id": 4,
+   "name": "佐藤 翔",
+   "guest": false,
+   "seats": [
+    "E-2",
+    "E-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-6089D43689D0D75E",
+    "status": 2,
+    "used_at": "14:30"
+   }
+  },
+  {
+   "id": 80,
+   "no": "HAL-479407",
+   "show_id": 4,
+   "name": "松本 蓮",
+   "guest": false,
+   "seats": [
+    "C-8",
+    "C-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-7E139F4DCE684D1A",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 81,
+   "no": "HAL-139142",
+   "show_id": 4,
+   "name": "中村 湊",
+   "guest": false,
+   "seats": [
+    "J-8",
+    "J-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-AD15EC1C0BADA6AB",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 82,
+   "no": "HAL-772143",
+   "show_id": 4,
+   "name": "林 大輔",
+   "guest": false,
+   "seats": [
+    "B-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-20AA32829E5A4EB5",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 83,
+   "no": "HAL-277118",
+   "show_id": 4,
+   "name": "山崎 太郎",
+   "guest": true,
+   "seats": [
+    "A-5",
+    "A-6",
+    "A-7",
+    "A-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-498F077AD4D4E70C",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 84,
+   "no": "HAL-664537",
+   "show_id": 4,
+   "name": "高橋 葵",
+   "guest": false,
+   "seats": [
+    "E-4",
+    "E-5"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-610A8139B231108D",
+    "status": 2,
+    "used_at": "14:27"
+   }
+  },
+  {
+   "id": 85,
+   "no": "HAL-413934",
+   "show_id": 4,
+   "name": "高橋 健太",
+   "guest": false,
+   "seats": [
+    "B-1",
+    "B-2"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-D33285333C78471A",
+    "status": 2,
+    "used_at": "14:30"
+   }
+  },
+  {
+   "id": 86,
+   "no": "HAL-876281",
+   "show_id": 4,
+   "name": "吉田 花子",
+   "guest": false,
+   "seats": [
+    "G-7",
+    "G-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-3A1AF7FE21FDEFE1",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 87,
+   "no": "HAL-488615",
+   "show_id": 4,
+   "name": "松本 湊",
+   "guest": false,
+   "seats": [
+    "I-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-277FB1488841484F",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 88,
+   "no": "HAL-226180",
+   "show_id": 4,
+   "name": "鈴木 悠真",
+   "guest": false,
+   "seats": [
+    "F-3",
+    "F-4",
+    "F-5",
+    "F-6"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-213CB2DBDD40BE7E",
+    "status": 2,
+    "used_at": "14:27"
+   }
+  },
+  {
+   "id": 89,
+   "no": "HAL-901018",
+   "show_id": 4,
+   "name": "田中 湊",
+   "guest": false,
+   "seats": [
+    "D-1",
+    "D-2",
+    "D-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-62D4CFBB23B26B0B",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 90,
+   "no": "HAL-808690",
+   "show_id": 4,
+   "name": "中村 芽依",
+   "guest": false,
+   "seats": [
+    "H-4",
+    "H-5"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-E746DE8AAFC985BA",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 91,
+   "no": "HAL-248359",
+   "show_id": 4,
+   "name": "伊藤 葵",
+   "guest": false,
+   "seats": [
+    "G-2",
+    "G-3",
+    "G-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-B06BBA6FA2E7BDDB",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 92,
+   "no": "HAL-682049",
+   "show_id": 4,
+   "name": "松本 拓海",
+   "guest": false,
+   "seats": [
+    "J-6",
+    "J-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-82C637812C9EDE38",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 93,
+   "no": "HAL-727203",
+   "show_id": 4,
+   "name": "山田 拓海",
+   "guest": false,
+   "seats": [
+    "I-12"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-FD3280ECCF3C3161",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 94,
+   "no": "HAL-387696",
+   "show_id": 4,
+   "name": "松本 葵",
+   "guest": false,
+   "seats": [
+    "C-2",
+    "C-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-66C7A8EAAA8555D4",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 95,
+   "no": "HAL-699374",
+   "show_id": 4,
+   "name": "伊藤 大輔",
+   "guest": false,
+   "seats": [
+    "C-5",
+    "C-6",
+    "C-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-1CDD9F993ADB3864",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 96,
+   "no": "HAL-390665",
+   "show_id": 4,
+   "name": "加藤 太郎",
+   "guest": false,
+   "seats": [
+    "H-7",
+    "H-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-DAADF8DF6D92DDFC",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 97,
+   "no": "HAL-989339",
+   "show_id": 4,
+   "name": "吉田 太郎",
+   "guest": false,
+   "seats": [
+    "D-12"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-2560EFEF105D0F69",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 98,
+   "no": "HAL-875176",
+   "show_id": 4,
+   "name": "中村 太郎",
+   "guest": false,
+   "seats": [
+    "J-2",
+    "J-3",
+    "J-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-DC8109374CC3BDFE",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 99,
+   "no": "HAL-201814",
+   "show_id": 4,
+   "name": "高橋 さくら",
+   "guest": false,
+   "seats": [
+    "B-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-24C799C7E888955F",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 100,
+   "no": "HAL-515433",
+   "show_id": 4,
+   "name": "山崎 花子",
+   "guest": false,
+   "seats": [
+    "B-8",
+    "B-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-B27DA1965C678DE6",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 101,
+   "no": "HAL-838979",
+   "show_id": 4,
+   "name": "吉田 大輔",
+   "guest": false,
+   "seats": [
+    "F-8",
+    "F-9",
+    "F-10"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-9A131F68BF5CACC2",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 102,
+   "no": "HAL-245120",
+   "show_id": 4,
+   "name": "佐藤 芽依",
+   "guest": false,
+   "seats": [
+    "I-8",
+    "I-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-92A4DE963F6DD203",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 103,
+   "no": "HAL-128468",
+   "show_id": 4,
+   "name": "小林 芽依",
+   "guest": false,
+   "seats": [
+    "A-9",
+    "A-10"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-10A59CD1A172C537",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 104,
+   "no": "HAL-234484",
+   "show_id": 5,
+   "name": "田中 陽菜",
+   "guest": false,
+   "seats": [
+    "B-1",
+    "B-2",
+    "B-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-8ECF5DE4EC75241D",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 105,
+   "no": "HAL-460186",
+   "show_id": 5,
+   "name": "井上 湊",
+   "guest": true,
+   "seats": [
+    "C-10",
+    "C-11"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-DA8B9923E4E59C29",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 106,
+   "no": "HAL-519520",
+   "show_id": 5,
+   "name": "伊藤 悠真",
+   "guest": false,
+   "seats": [
+    "F-5",
+    "F-6",
+    "F-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-33D1F3B019A2EB51",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 107,
+   "no": "HAL-805467",
+   "show_id": 5,
+   "name": "木村 花子",
+   "guest": false,
+   "seats": [
+    "F-2",
+    "F-3"
+   ],
+   "status": 2,
+   "ticket": {
+    "qr": "QR-6E56359CBC14D8F9",
+    "status": 3,
+    "used_at": null
+   }
+  },
+  {
+   "id": 108,
+   "no": "HAL-584294",
+   "show_id": 5,
+   "name": "井上 蓮",
+   "guest": false,
+   "seats": [
+    "D-2",
+    "D-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-9565E361E36C0FA7",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 109,
+   "no": "HAL-134177",
+   "show_id": 5,
+   "name": "高橋 芽依",
+   "guest": false,
+   "seats": [
+    "G-7",
+    "G-8"
+   ],
+   "status": 2,
+   "ticket": {
+    "qr": "QR-D4F0566D1B231E2E",
+    "status": 3,
+    "used_at": null
+   }
+  },
+  {
+   "id": 110,
+   "no": "HAL-403346",
+   "show_id": 5,
+   "name": "木村 陽菜",
+   "guest": false,
+   "seats": [
+    "I-10",
+    "I-11"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-6E786625F97462EF",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 111,
+   "no": "HAL-775501",
+   "show_id": 5,
+   "name": "井上 花子",
+   "guest": false,
+   "seats": [
+    "G-14",
+    "G-15"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-9461F100718B82FB",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 112,
+   "no": "HAL-730716",
+   "show_id": 5,
+   "name": "伊藤 美咲",
+   "guest": false,
+   "seats": [
+    "I-6",
+    "I-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-3B7D6CF9D40178B4",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 113,
+   "no": "HAL-902992",
+   "show_id": 5,
+   "name": "清水 花子",
+   "guest": false,
+   "seats": [
+    "H-8",
+    "H-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-BA16EF5EEC6F10DE",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 114,
+   "no": "HAL-168671",
+   "show_id": 5,
+   "name": "山崎 葵",
+   "guest": false,
+   "seats": [
+    "D-5",
+    "D-6",
+    "D-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-5B821B58577F455F",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 115,
+   "no": "HAL-958583",
+   "show_id": 5,
+   "name": "佐々木 翔",
+   "guest": false,
+   "seats": [
+    "H-2",
+    "H-3",
+    "H-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-0819A081AB8CEFCD",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 116,
+   "no": "HAL-758251",
+   "show_id": 5,
+   "name": "木村 葵",
+   "guest": false,
+   "seats": [
+    "B-8",
+    "B-9",
+    "B-10",
+    "B-11"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-C2DC6493CB4B88A7",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 117,
+   "no": "HAL-856916",
+   "show_id": 5,
+   "name": "佐々木 太郎",
+   "guest": false,
+   "seats": [
+    "G-10",
+    "G-11"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-088F739408F6515B",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 118,
+   "no": "HAL-300744",
+   "show_id": 5,
+   "name": "山田 陽菜",
+   "guest": true,
+   "seats": [
+    "H-14",
+    "H-15"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-A1AC9068573D0D25",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 119,
+   "no": "HAL-266317",
+   "show_id": 5,
+   "name": "渡辺 悠真",
+   "guest": true,
+   "seats": [
+    "G-4",
+    "G-5"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-6936B6619DB325D9",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 120,
+   "no": "HAL-160735",
+   "show_id": 5,
+   "name": "森 大輔",
+   "guest": true,
+   "seats": [
+    "C-8",
+    "C-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-DD2394766330E5AE",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 121,
+   "no": "HAL-529741",
+   "show_id": 5,
+   "name": "中村 拓海",
+   "guest": false,
+   "seats": [
+    "C-15"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-32550F82C9951CB9",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 122,
+   "no": "HAL-673398",
+   "show_id": 5,
+   "name": "松本 健太",
+   "guest": false,
+   "seats": [
+    "I-13"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-740CA7F79E75BC29",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 123,
+   "no": "HAL-790946",
+   "show_id": 5,
+   "name": "山田 凛",
+   "guest": false,
+   "seats": [
+    "H-10",
+    "H-11",
+    "H-12",
+    "H-13"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-6896CBBA8DA98608",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 124,
+   "no": "HAL-852713",
+   "show_id": 5,
+   "name": "山崎 さくら",
+   "guest": true,
+   "seats": [
+    "F-9",
+    "F-10"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-AF4C9C28B0474357",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 125,
+   "no": "HAL-926281",
+   "show_id": 5,
+   "name": "中村 芽依",
+   "guest": false,
+   "seats": [
+    "C-1"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-826893B163F8119C",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 126,
+   "no": "HAL-689191",
+   "show_id": 5,
+   "name": "田中 翔",
+   "guest": false,
+   "seats": [
+    "G-6",
+    "G-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-67891B4345F794A9",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 127,
+   "no": "HAL-903467",
+   "show_id": 5,
+   "name": "松本 太郎",
+   "guest": true,
+   "seats": [
+    "I-2"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-6DEE84C9B4DAC67C",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 128,
+   "no": "HAL-617614",
+   "show_id": 5,
+   "name": "井上 凛",
+   "guest": false,
+   "seats": [
+    "B-15"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-5DF2D1059DDBD686",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 129,
+   "no": "HAL-825169",
+   "show_id": 5,
+   "name": "山本 結衣",
+   "guest": false,
+   "seats": [
+    "F-2",
+    "F-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-9113346E4D7871FF",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 130,
+   "no": "HAL-748547",
+   "show_id": 5,
+   "name": "吉田 美咲",
+   "guest": false,
+   "seats": [
+    "A-2",
+    "A-3",
+    "A-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-CA2D9477E0D1CB64",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 131,
+   "no": "HAL-217145",
+   "show_id": 6,
+   "name": "森 陽菜",
+   "guest": true,
+   "seats": [
+    "D-2",
+    "D-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-BBE6C183DAE400FF",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 132,
+   "no": "HAL-365037",
+   "show_id": 6,
+   "name": "伊藤 葵",
+   "guest": false,
+   "seats": [
+    "G-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-D303E5BE6CF94046",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 133,
+   "no": "HAL-504559",
+   "show_id": 6,
+   "name": "伊藤 翔",
+   "guest": false,
+   "seats": [
+    "H-3",
+    "H-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-92E551815F565F39",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 134,
+   "no": "HAL-986042",
+   "show_id": 6,
+   "name": "清水 拓海",
+   "guest": true,
+   "seats": [
+    "C-1",
+    "C-2",
+    "C-3",
+    "C-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-779AA26062E0B6C9",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 135,
+   "no": "HAL-193189",
+   "show_id": 6,
+   "name": "田中 葵",
+   "guest": false,
+   "seats": [
+    "H-6",
+    "H-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-0253762BF6C0E5AB",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 136,
+   "no": "HAL-476070",
+   "show_id": 6,
+   "name": "中村 芽依",
+   "guest": false,
+   "seats": [
+    "B-5",
+    "B-6",
+    "B-7",
+    "B-8"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-0C9C0DA291C0E46B",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 137,
+   "no": "HAL-786814",
+   "show_id": 6,
+   "name": "小林 蓮",
+   "guest": false,
+   "seats": [
+    "E-8",
+    "E-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-2EAEA666357C910B",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 138,
+   "no": "HAL-648187",
+   "show_id": 6,
+   "name": "田中 花子",
+   "guest": false,
+   "seats": [
+    "F-1",
+    "F-2"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-B9A10113CB3479D1",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 139,
+   "no": "HAL-379857",
+   "show_id": 6,
+   "name": "加藤 翔",
+   "guest": false,
+   "seats": [
+    "E-6",
+    "E-7"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-0286EE0C2A86B0DE",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 140,
+   "no": "HAL-679465",
+   "show_id": 6,
+   "name": "田中 花子",
+   "guest": false,
+   "seats": [
+    "C-8",
+    "C-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-20ED7F18C34348D8",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 141,
+   "no": "HAL-917714",
+   "show_id": 6,
+   "name": "井上 悠真",
+   "guest": false,
+   "seats": [
+    "B-9",
+    "B-10"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-2286870E05869634",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 142,
+   "no": "HAL-400054",
+   "show_id": 6,
+   "name": "鈴木 大輔",
+   "guest": false,
+   "seats": [
+    "C-5",
+    "C-6"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-6D67B92B563657B2",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 143,
+   "no": "HAL-487067",
+   "show_id": 6,
+   "name": "小林 花子",
+   "guest": false,
+   "seats": [
+    "E-2",
+    "E-3",
+    "E-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-27BB28CE79C126CD",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 144,
+   "no": "HAL-532596",
+   "show_id": 7,
+   "name": "山本 さくら",
+   "guest": false,
+   "seats": [
+    "A-9",
+    "A-10",
+    "A-11"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-ADB476BA7D616330",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 145,
+   "no": "HAL-607004",
+   "show_id": 7,
+   "name": "松本 花子",
+   "guest": false,
+   "seats": [
+    "J-5"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-8394CA59BFC733C1",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 146,
+   "no": "HAL-489688",
+   "show_id": 7,
+   "name": "伊藤 陽菜",
+   "guest": false,
+   "seats": [
+    "B-5"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-C8077F6EB31BD629",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 147,
+   "no": "HAL-725380",
+   "show_id": 7,
+   "name": "小林 健太",
+   "guest": true,
+   "seats": [
+    "G-3",
+    "G-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-82E0484C340C5DB9",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 148,
+   "no": "HAL-233838",
+   "show_id": 7,
+   "name": "林 悠真",
+   "guest": false,
+   "seats": [
+    "D-10"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-0F927A331696589D",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 149,
+   "no": "HAL-122721",
+   "show_id": 7,
+   "name": "田中 悠真",
+   "guest": false,
+   "seats": [
+    "J-3",
+    "J-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-0DE8289983AE0D78",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 150,
+   "no": "HAL-573653",
+   "show_id": 7,
+   "name": "田中 蓮",
+   "guest": false,
+   "seats": [
+    "B-2",
+    "B-3"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-0C714D392D29BB35",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 151,
+   "no": "HAL-442428",
+   "show_id": 7,
+   "name": "佐々木 悠真",
+   "guest": true,
+   "seats": [
+    "G-11",
+    "G-12"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-DAFBD717182BE96E",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 152,
+   "no": "HAL-862995",
+   "show_id": 7,
+   "name": "田中 拓海",
+   "guest": false,
+   "seats": [
+    "H-4"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-9439C2337A2789F2",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 153,
+   "no": "HAL-209950",
+   "show_id": 7,
+   "name": "山本 結衣",
+   "guest": false,
+   "seats": [
+    "C-9"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-B68A8AF08BE05AFD",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 154,
+   "no": "HAL-124860",
+   "show_id": 7,
+   "name": "山崎 健太",
+   "guest": false,
+   "seats": [
+    "H-10",
+    "H-11",
+    "H-12"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-D155DF2F9CB3CED4",
+    "status": 0,
+    "used_at": null
+   }
+  },
+  {
+   "id": 155,
+   "no": "HAL-968816",
+   "show_id": 7,
+   "name": "清水 蓮",
+   "guest": false,
+   "seats": [
+    "F-9",
+    "F-10"
+   ],
+   "status": 0,
+   "ticket": {
+    "qr": "QR-99B89494A6312700",
+    "status": 0,
+    "used_at": null
+   }
+  }
+ ]
+}

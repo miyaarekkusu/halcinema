@@ -3,8 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>入場ゲート | HAL CINEMA 管理者画面</title>
+  <title>窓口 | HAL CINEMA 管理者画面</title>
   <link rel="stylesheet" href="admin.css">
+  <!-- G07 窓口（docs/admin/05_gate.md 4章）専用のスタイル。admin.css は変更しない -->
+  <style>
+    .gate-lead { color: var(--ad-text-muted); font-size: 12px; margin: -14px 0 20px; }
+
+    /* 照会フォーム */
+    .gate-lookup { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .gate-lookup .toolbar__search { flex: 1; min-width: 220px; max-width: 360px; font-size: 15px; padding: 10px 12px; }
+    .gate-lookup .toolbar__btn { padding: 10px 18px; }
+
+    /* 照会結果カード */
+    .gate-result { background: var(--ad-surface); border: 1px solid var(--ad-border); border-radius: 10px; padding: 18px 20px; max-width: 640px; }
+    .gate-result[hidden] { display: none; }
+    .gate-result--ok    { border-color: rgba(74,222,128,0.5); }
+    .gate-result--error { border-color: rgba(232,33,43,0.5); }
+    .gate-result--warn  { border-color: rgba(250,204,21,0.5); }
+    .gate-result__msg { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+    .gate-result--ok    .gate-result__msg { color: var(--ad-green); }
+    .gate-result--error .gate-result__msg { color: #fca5a5; }
+    .gate-result--warn  .gate-result__msg { color: #facc15; }
+    .gate-result__rows { display: grid; grid-template-columns: 88px 1fr; gap: 8px 12px; font-size: 13px; }
+    .gate-result__key { color: var(--ad-text-muted); }
+    .gate-result__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .gate-result__actions .toolbar__btn { padding: 10px 18px; }
+    .gate-count { margin-top: 14px; font-size: 12px; color: var(--ad-text-sub); }
+    .gate-count b { font-size: 14px; color: var(--ad-text); }
+
+    /* 予約一覧の集計 */
+    .gate-summary { font-size: 13px; color: var(--ad-text-sub); margin: 4px 0 12px; }
+    .gate-summary b { color: var(--ad-text); font-size: 15px; }
+
+    /* 座席マップ（使用不可の席） */
+    .seat-btn--blocked:disabled { background: repeating-linear-gradient(135deg, #7f1d1d 0 4px, #2A2D38 4px 8px); color: #fca5a5; opacity: 1; }
+    .seat-btn--blocked.seat-btn--current:disabled { outline: 2px solid var(--ad-red); outline-offset: 1px; }
+    .seat-btn--taken:disabled { opacity: 0.5; }
+    .gate-seat-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+    .gate-seat-foot[hidden] { display: none; }   /* display:flex が hidden 属性を上書きしないように */
+    .gate-seat-foot__text { font-size: 12px; color: var(--ad-text-sub); }
+    .seatmap-scroll { overflow-x: auto; }
+
+    .gate-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+    .gate-foot .note { margin-top: 0; }
+  </style>
 </head>
 <body data-page="gate">
 
@@ -51,11 +93,12 @@
         <nav class="topbar__breadcrumb">
           <span class="topbar__breadcrumb-root">管理者画面</span>
           <span class="topbar__breadcrumb-sep">›</span>
-          <span class="topbar__breadcrumb-current">入場ゲート</span>
+          <span class="topbar__breadcrumb-current">窓口</span>
         </nav>
       </div>
       <div class="topbar__right">
-        <button class="topbar__qr-btn" id="qr-test-btn">QRコード読み取り（テスト）</button>
+        <!-- id を qr-test-btn にしない：admin-common.js のランダム表示ではなく gate.js で実データを照会する -->
+        <button class="topbar__qr-btn" id="gate-qr-btn" type="button">QRコード読み取り（テスト）</button>
         <span class="topbar__user" id="topbar-user">admin</span>
         <button class="topbar__logout" id="logout-btn">ログアウト</button>
       </div>
@@ -63,128 +106,73 @@
 
     <main class="page-content">
       <section class="page-section">
-        <h1 class="page-title">入場ゲート</h1>
-        <p style="color:var(--ad-text-muted); font-size:12px; margin:-14px 0 20px;">スタッフ用端末</p>
+        <h1 class="page-title">窓口</h1>
+        <p class="gate-lead">スタッフ用端末 ／ 電子チケットの QR コードを読み取って入場を記録します（発券機は使いません）</p>
 
         <div class="subtab-nav">
-          <button class="subtab-item subtab-item--active" data-tab="status">予約状態確認</button>
-          <button class="subtab-item" data-tab="passed">通過管理</button>
-          <button class="subtab-item" data-tab="seat-change">座席変更</button>
+          <button class="subtab-item subtab-item--active" data-tab="entry">入場受付</button>
+          <button class="subtab-item" data-tab="list">予約一覧</button>
+          <button class="subtab-item" data-tab="seat">座席変更</button>
         </div>
 
-        <!-- 予約状態確認 -->
-        <div class="subtab-pane" data-tab-pane="status">
+        <!-- ① 入場受付 -->
+        <div class="subtab-pane" data-tab-pane="entry">
+          <form class="gate-lookup" id="entry-form" autocomplete="off">
+            <input class="toolbar__search" type="search" id="entry-input" placeholder="予約番号（HAL-123456）または QR コード">
+            <button class="toolbar__btn toolbar__btn--primary" type="submit">照会</button>
+          </form>
+          <div class="gate-result" id="entry-result" hidden></div>
+          <p class="note" id="entry-hint">QR を読み取る（右上の「QRコード読み取り（テスト）」）か、予約番号を入力して照会してください。</p>
+        </div>
+
+        <!-- ② 予約一覧（旧：予約状態確認＋通過管理） -->
+        <div class="subtab-pane" data-tab-pane="list" hidden>
           <div class="toolbar">
-            <select class="toolbar__select">
-              <option>スクリーンを選択…</option>
-              <option>スクリーン 1</option>
-              <option>スクリーン 2</option>
-              <option>スクリーン 3</option>
+            <select class="toolbar__select" id="list-show" aria-label="上映回"></select>
+            <select class="toolbar__select" id="list-status" aria-label="状態">
+              <option value="">すべての状態</option>
+              <option value="ready">未入場</option>
+              <option value="entered">入場済み</option>
+              <option value="cancelled">キャンセル</option>
             </select>
-            <input class="toolbar__search" type="search" placeholder="予約番号・氏名で検索…">
+            <input class="toolbar__search" type="search" id="list-search" placeholder="予約番号・氏名で検索…">
           </div>
+          <p class="gate-summary" id="list-summary"></p>
           <table class="admin-table">
             <thead>
-              <tr><th>予約番号</th><th>氏名</th><th>座席</th><th>上映</th><th>状態</th></tr>
+              <tr><th>予約番号</th><th>氏名</th><th>座席</th><th class="numeric">人数</th><th>状態</th><th>入場時刻</th><th></th></tr>
             </thead>
-            <tbody>
-              <tr><td>HAL-483920</td><td>山田 太郎</td><td>G-5</td><td>12:30 / スクリーン2</td><td><span class="badge badge--gray">未使用</span></td></tr>
-              <tr><td>HAL-483915</td><td>佐藤 花子</td><td>D-8</td><td>12:30 / スクリーン2</td><td><span class="badge badge--green">使用済み</span></td></tr>
-              <tr><td>HAL-483901</td><td>鈴木 一郎</td><td>H-2</td><td>15:00 / スクリーン1</td><td><span class="badge badge--gray">未使用</span></td></tr>
-            </tbody>
+            <tbody id="list-tbody"></tbody>
           </table>
-          <div class="placeholder-box"><p>実データはサーバー接続後に反映されます</p></div>
         </div>
 
-        <!-- 通過管理：ゲート通過後の識別 -->
-        <div class="subtab-pane" data-tab-pane="passed" hidden>
-          <div class="toolbar">
-            <select class="toolbar__select">
-              <option>すべて表示</option>
-              <option>未使用のみ</option>
-              <option>使用済みのみ</option>
-            </select>
+        <!-- ③ 座席変更 -->
+        <div class="subtab-pane" data-tab-pane="seat" hidden>
+          <form class="gate-lookup" id="seat-form" autocomplete="off">
+            <input class="toolbar__search" type="search" id="seat-input" placeholder="予約番号（HAL-123456）">
+            <button class="toolbar__btn toolbar__btn--primary" type="submit">照会</button>
+          </form>
+          <div class="gate-result" id="seat-result" hidden></div>
+          <div class="seatmap-scroll" id="seat-map"></div>
+          <div class="gate-seat-foot" id="seat-foot" hidden>
+            <span class="gate-seat-foot__text" id="seat-foot-text"></span>
+            <button class="toolbar__btn" type="button" id="seat-clear">選び直す</button>
+            <button class="toolbar__btn toolbar__btn--primary" type="button" id="seat-confirm" disabled>この座席に変更する</button>
           </div>
-          <table class="admin-table">
-            <thead>
-              <tr><th>予約番号</th><th>座席</th><th>通過時刻</th><th>スクリーン</th><th>状態</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>HAL-483915</td><td>D-8</td><td>12:24</td><td>スクリーン2</td><td><span class="badge badge--green">通過済み</span></td></tr>
-              <tr><td>HAL-483902</td><td>C-3</td><td>12:19</td><td>スクリーン2</td><td><span class="badge badge--green">通過済み</span></td></tr>
-              <tr><td>HAL-483920</td><td>G-5</td><td>—</td><td>スクリーン2</td><td><span class="badge badge--gray">未通過</span></td></tr>
-            </tbody>
-          </table>
-          <div class="placeholder-box"><p>ゲート通過ログの自動記録はサーバー接続後に実装されます</p></div>
         </div>
 
-        <!-- 座席変更：座席選択画面のように直感的に操作 -->
-        <div class="subtab-pane" data-tab-pane="seat-change" hidden>
-          <div class="toolbar">
-            <input class="toolbar__search" type="search" id="seat-change-search" placeholder="予約番号で検索…">
-            <button class="toolbar__btn toolbar__btn--primary" id="seat-change-search-btn">検索</button>
-          </div>
-          <div class="placeholder-box" id="seat-change-info" style="display:none; padding:16px 24px; text-align:left;"></div>
-          <div id="seatmap-root"></div>
-          <div class="toolbar" style="justify-content:flex-end; margin-top:8px;">
-            <button class="toolbar__btn toolbar__btn--primary" id="seat-confirm-btn" disabled>この座席に変更を確定</button>
-          </div>
+        <div class="gate-foot">
+          <p class="note">※ モック：予約は data/admin/gate-sample.json のテストデータ。入場記録・座席変更はこのブラウザにだけ保存されます。</p>
+          <button class="toolbar__btn toolbar__btn--sm" type="button" id="gate-reset">窓口のテストデータに戻す</button>
         </div>
       </section>
     </main>
   </div>
 </div>
 
-<div class="qr-modal-backdrop" id="qr-modal-backdrop" hidden>
-  <div class="qr-modal">
-    <div class="qr-modal__head">
-      <span class="qr-modal__title">QRコード読み取り</span>
-      <button class="qr-modal__close" id="qr-modal-close" aria-label="閉じる">×</button>
-    </div>
-    <div class="qr-modal__body" id="qr-modal-body"></div>
-    <div class="qr-modal__actions">
-      <button class="toolbar__btn" id="qr-modal-cancel">閉じる</button>
-      <button class="toolbar__btn toolbar__btn--primary" id="qr-modal-action">確認</button>
-    </div>
-  </div>
-</div>
-
 <script src="admin-common.js" defer></script>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    var searchBtn   = document.getElementById('seat-change-search-btn');
-    var infoBox     = document.getElementById('seat-change-info');
-    var seatmapRoot = document.getElementById('seatmap-root');
-    var confirmBtn  = document.getElementById('seat-confirm-btn');
-
-    function loadReservation() {
-      var rows = 'ABCDEFGH';
-      var current = rows[Math.floor(Math.random() * rows.length)] + '-' + (Math.floor(Math.random() * 12) + 1);
-      var resNo = 'HAL-' + String(Math.floor(Math.random() * 900000) + 100000);
-
-      infoBox.style.display = 'block';
-      infoBox.innerHTML = '<p>予約番号 <strong>' + resNo + '</strong>／現在の座席 <strong>' + current + '</strong><br>作品：サンプルムービー ／ 12:30～14:45 ／ スクリーン 2</p>';
-
-      confirmBtn.disabled = true;
-      confirmBtn.textContent = 'この座席に変更を確定';
-
-      window.AdminUI.initSeatMap({
-        root: seatmapRoot,
-        rows: 8,
-        cols: 12,
-        currentSeat: current,
-        takenRate: 0.25,
-        confirmBtn: confirmBtn,
-        onConfirm: function (newSeat) {
-          confirmBtn.textContent = '' + newSeat + ' へ変更しました';
-          confirmBtn.disabled = true;
-        },
-      });
-    }
-
-    searchBtn.addEventListener('click', loadReservation);
-    loadReservation();
-  });
-</script>
+<script src="admin-office.js" defer></script>
+<script src="admin-data.js" defer></script>
+<script src="gate.js" defer></script>
 </body>
 </html>
