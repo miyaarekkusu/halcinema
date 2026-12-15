@@ -184,10 +184,15 @@ token, _ := jwt.Parse(tokenString, func(t *jwt.Token) (interface{}, error) {
 | 16 | 上映枠 | t_SLOT | スクリーン×日付の固定枠。ここに映画を割り当てる（枠方式の中核） |
 | 17 | 振替履歴 | t_SCHEDULE_CHANGE_LOG | 枠・時刻・スクリーン変更／中止の履歴 |
 | 18 | 通知 | t_NOTIFICATION | 振替・時刻/スクリーン変更を予約者へ通知 |
-| 19 | 管理者 | t_ADMIN | 管理者画面のログインアカウント。操作担当者の記録にも使用 |
-| 20 | フード・グッズ注文 | t_GOODS_ORDER | 事前注文（予約とセット決済）とPOS店頭販売の両方を管理 |
+| 19 | 管理者 | t_ADMIN | 管理者画面のログインアカウント（manager／accounting／staff）。操作担当者の記録にも使用 |
+| 20 | フード・グッズ注文 | t_GOODS_ORDER | 事前注文（予約とセット決済）・POS店頭販売・オンライン単体注文を管理 |
 | 21 | フード・グッズ注文明細 | t_GOODS_ORDER_DETAIL | 注文1件ごとの商品×数量×金額明細 |
 | 22 | スクリーン障害 | t_SCREEN_INCIDENT | 雨漏り・嘔吐・機械トラブル・停電等によるスクリーン使用不可の記録 |
+| 23 | 配給会社 | t_DISTRIBUTOR | 作品の配給会社マスタ |
+| 24 | 上映契約 | t_SCREENING_CONTRACT | 作品×配給会社の上映期間・歩合率・最低保証 |
+| 25 | 日次締め | t_DAILY_CLOSING | 1日の売上・枚数・入場者数の確定値（1日1行） |
+| 26 | 配給精算 | t_SETTLEMENT | 契約×対象月の興収と配給会社への支払額 |
+| 27 | 操作ログ | t_ADMIN_LOG | 管理者の操作記録（ログイン・契約登録・締め解除・入場記録 等） |
 
 ### ER図（簡略）
 
@@ -203,6 +208,21 @@ t_SEAT ───┼── t_SEAT_STOCK│       └── t_RESERVATION_DETAIL �
           │               │               │                   │
           └───────────────┘               └── t_TICKET        │
                                                               t_PRICE_CATEGORY
+```
+
+#### ER図（管理者・配給・売上の追加分）
+
+```
+t_DISTRIBUTOR ──┐
+                ├── t_SCREENING_CONTRACT ── t_SETTLEMENT（月次精算）
+t_MOVIE ────────┘          ▲                     ▲
+                           │ f_created_by        │ f_approved_by
+t_ADMIN ───────────────────┴─────────────────────┤
+   │                                             │
+   ├── t_DAILY_CLOSING（f_closed_by）            │
+   └── t_ADMIN_LOG（f_admin_id）                 │
+                                                 │
+興収の元 = t_SCHEDULE → t_RESERVATION → t_RESERVATION_DETAIL
 ```
 
 ---
@@ -348,6 +368,8 @@ UNIQUE制約: `(f_reservation_id, f_seat_id)`（同予約での同一座席の�
 | f_ticket_status | SMALLINT | NOT NULL, DEFAULT 0, CHECK(0,1,2,3) | 0:未発券 / 1:発券済 / 2:入場済 / 3:無効 |
 | f_issued_at | TIMESTAMP | NULL可 | 発券日時 |
 | f_used_at | TIMESTAMP | NULL可 | 入場スキャン日時 |
+
+**入場記録（窓口 G04）**：入場を記録すると `t_TICKET.f_ticket_status = 2`（入場済）・`f_used_at = 入場日時` に更新する。`t_RESERVATION.f_reservation_status` は入場時に**変更しない**（予約の「1:発券済」とチケットの「1:発券済」が重複しているため、どちらで管理するかはチーム確認待ち。docs/admin/06 の 6 を参照）。入場記録は `t_ADMIN_LOG` にも1行残す。
 
 ---
 
@@ -569,10 +591,22 @@ f_stock > f_stock_alert_threshold  → 十分
 | f_admin_code | VARCHAR(50) | NOT NULL, UNIQUE | ログインID |
 | f_admin_name | VARCHAR(50) | NOT NULL | 表示名 |
 | f_password | VARCHAR(255) | NOT NULL | bcryptハッシュ済みパスワード |
-| f_role | VARCHAR(20) | NOT NULL, DEFAULT 'staff' | 権限区分（将来の権限分けに備えた予備項目） |
+| f_role | VARCHAR(20) | NOT NULL, DEFAULT 'staff', CHECK | 権限区分。`manager`:支配人 / `accounting`:経理 / `staff`:スタッフ（制約名 `ck_admin_role`） |
+| f_is_active | SMALLINT | NOT NULL, DEFAULT 1, CHECK(0,1) | 0:無効（ログイン不可） / 1:有効。設定画面（G06）で切り替える |
+| f_last_login_at | TIMESTAMP | NULL可 | 最終ログイン日時（ログイン成功時に更新） |
 | f_created_at | TIMESTAMP | NOT NULL, DEFAULT NOW | 登録日時 |
 
-`t_SCHEDULE_CHANGE_LOG.f_changed_by` や `t_GOODS_ORDER.f_staff_id` の参照先。
+`t_SCHEDULE_CHANGE_LOG.f_changed_by`、`t_GOODS_ORDER.f_staff_id`、`t_SCREENING_CONTRACT.f_created_by`、`t_DAILY_CLOSING.f_closed_by`、`t_SETTLEMENT.f_approved_by`、`t_ADMIN_LOG.f_admin_id` の参照先。
+
+初期データ（schema.sql で投入。パスワードは bcrypt ハッシュ、3アカウント共通の開発用パスワード）：
+
+| f_admin_code | f_admin_name | f_role |
+|--------------|--------------|--------|
+| admin | 支配人 | manager |
+| acct01 | 経理 | accounting |
+| staff01 | スタッフ | staff |
+
+> 開発用パスワードの平文はリポジトリ（README・この資料を含む）には書かず、口頭／チーム内で共有する（docs/admin/02 方針5）。本番では必ず変更すること。
 
 ---
 
@@ -593,9 +627,12 @@ f_stock > f_stock_alert_threshold  → 十分
 | f_qr_code | VARCHAR(500) | NULL可, UNIQUE | 受け取り用QRコード（t_TICKET.f_qr_codeと同じ考え方、UUID） |
 | f_ordered_at | TIMESTAMP | NOT NULL, DEFAULT NOW | 注文受付日時 |
 | f_delivered_at | TIMESTAMP | NULL可 | 受け渡し日時 |
-| f_staff_id | INTEGER | NULL可, FK→t_ADMIN | 対応した担当者 |
+| f_accepted_at | TIMESTAMP | NULL可 | 受理日時（物販画面で受理した時刻）。`f_order_status=0` かつ NULL ＝ **受付待ち** |
+| f_staff_id | INTEGER | NULL可, FK→t_ADMIN | 対応した担当者（受理した管理者。POS は会計した管理者） |
 
-POS店頭販売は会計と同時に受け渡しが完了するため、登録時点で`f_order_status=2`・`f_delivered_at=NOW()`とする想定。
+POS店頭販売は会計と同時に受け渡しが完了するため、登録時点で`f_order_status=2`・`f_delivered_at=NOW()`・`f_accepted_at=f_ordered_at`とする想定。
+
+事前注文（1）・オンライン単体注文（3）は `f_accepted_at=NULL` で登録され、G08 物販の「受付」で受理すると `f_accepted_at`・`f_staff_id` が入る（2026-12-15 追加。docs/admin/07_shop.md 4-8）。
 
 ---
 
@@ -609,6 +646,9 @@ POS店頭販売は会計と同時に受け渡しが完了するため、登録�
 | f_item_name | VARCHAR(200) | NOT NULL | 注文時点の商品名スナップショット |
 | f_quantity | INTEGER | NOT NULL | 数量 |
 | f_unit_price | INTEGER | NOT NULL | 注文確定時の単価スナップショット（税込・円） |
+| f_category | VARCHAR(10) | NOT NULL, DEFAULT 'food', CHECK('food','goods') | 売上集計の区分。`food`:フード・ドリンク / `goods`:グッズ |
+
+`f_category` はフード売上とグッズ売上を分けて集計するための列（日次締めの `f_food_sales`／`f_goods_sales`）。会員側の注文API（`POST /api/goods-orders`）は商品ごとに `category`（`food`／`goods`）を受け取って保存する（goods.html でカートに入れた商品の種類から決める。省略時は `food`）。本来は `t_GOODS.f_goods_type` で区別したいが、`f_goods_id` が現状 NULL のため当面は明細に区分を持たせる。
 
 `t_RESERVATION_DETAIL.f_ticket_price`と同じ考え方で、後から`t_GOODS.f_price`が変わっても過去の注文履歴に影響しない。
 
@@ -634,6 +674,106 @@ goods.html（グッズ・売店ページ）の商品ウィザードはフレー�
 
 ---
 
+### t_DISTRIBUTOR（配給会社）
+
+| カラム | 型 | 制約 | 説明 |
+|--------|----|------|------|
+| f_distributor_id | SERIAL | PK | 配給会社ID |
+| f_name | VARCHAR(100) | NOT NULL | 会社名 |
+| f_contact_name | VARCHAR(50) | NULL可 | 担当者名 |
+| f_email | VARCHAR(255) | NULL可 | 連絡先メールアドレス |
+| f_phone | VARCHAR(20) | NULL可 | 連絡先電話番号 |
+| f_is_active | SMALLINT | NOT NULL, DEFAULT 1, CHECK(0,1) | 0:取引停止 / 1:取引中 |
+| f_created_at | TIMESTAMP | NOT NULL, DEFAULT NOW | 登録日時 |
+
+---
+
+### t_SCREENING_CONTRACT（上映契約）
+
+作品ごとに配給会社と結ぶ上映契約。配給精算（t_SETTLEMENT）の計算元。
+
+| カラム | 型 | 制約 | 説明 |
+|--------|----|------|------|
+| f_contract_id | SERIAL | PK | 契約ID |
+| f_movie_id | INTEGER | NOT NULL, FK→t_MOVIE | 対象作品 |
+| f_distributor_id | INTEGER | NOT NULL, FK→t_DISTRIBUTOR | 配給会社 |
+| f_start_date | DATE | NOT NULL | 契約開始日（上映開始日） |
+| f_end_date | DATE | NOT NULL | 契約終了日 |
+| f_revenue_share | NUMERIC(5,2) | NOT NULL, CHECK(0〜100) | 歩合率（%）。例：50.00 |
+| f_minimum_guarantee | INTEGER | NOT NULL, DEFAULT 0 | 最低保証額（円） |
+| f_status | SMALLINT | NOT NULL, DEFAULT 0, CHECK(0,1,2) | 0:有効 / 1:終了 / 2:打ち切り |
+| f_note | VARCHAR(255) | NULL可 | 備考 |
+| f_created_by | INTEGER | NULL可, FK→t_ADMIN | 登録した管理者 |
+| f_created_at | TIMESTAMP | NOT NULL, DEFAULT NOW | 登録日時 |
+
+CHECK制約: `ck_contract_period`（`f_start_date <= f_end_date`）
+インデックス: `idx_contract_movie (f_movie_id)`、`idx_contract_period (f_start_date, f_end_date)`
+
+同じ作品で期間が重なる有効な契約はアプリ側で弾く（延長は「終了日の変更」か「前の契約を終了して新契約」）。1作品に契約が複数ある場合は、契約ごとに上映日で振り分けて集計する。
+
+**`t_MOVIE.f_is_showing` は契約から自動判定する**（管理API `adminmovies`。有効な契約の期間内なら 1、契約なし・期間外なら 0。一覧表示時と契約の登録・更新時に更新）。既存の11作品が利用者側から消えないよう、schema.sql・マイグレーションに **配給会社4社と上映契約のシード** を入れている（上映中の6作品＝公開日〜DB作成日+90日、未公開の5作品＝DB作成日+30日〜+120日。いずれも `CURRENT_DATE` 基準）。期限が来たら管理画面（G03）で契約を延長すること。
+
+---
+
+### t_DAILY_CLOSING（日次締め）
+
+その日の売上を種別ごとに集計し、**確定値として保存**する（後から予約が変わっても締めた数字は変わらない）。1日1行。
+
+| カラム | 型 | 制約 | 説明 |
+|--------|----|------|------|
+| f_closing_date | DATE | PK | 締めた営業日 |
+| f_ticket_sales | INTEGER | NOT NULL | チケット売上（円） |
+| f_food_sales | INTEGER | NOT NULL | フード売上（円。`t_GOODS_ORDER_DETAIL.f_category='food'`） |
+| f_goods_sales | INTEGER | NOT NULL | グッズ売上（円。`f_category='goods'`） |
+| f_ticket_count | INTEGER | NOT NULL | 販売枚数 |
+| f_admission_count | INTEGER | NOT NULL | 入場者数 |
+| f_closed_by | INTEGER | NOT NULL, FK→t_ADMIN | 締めた管理者 |
+| f_closed_at | TIMESTAMP | NOT NULL, DEFAULT NOW | 締め日時 |
+
+締め解除（manager のみ）= 行を削除し、`t_ADMIN_LOG` に記録する。
+
+---
+
+### t_SETTLEMENT（配給精算）
+
+契約×対象月ごとの配給会社への支払額。支払額 = max(興収 × 歩合率, 最低保証額)。
+
+| カラム | 型 | 制約 | 説明 |
+|--------|----|------|------|
+| f_settlement_id | SERIAL | PK | 精算ID |
+| f_contract_id | INTEGER | NOT NULL, FK→t_SCREENING_CONTRACT | 対象契約 |
+| f_target_month | DATE | NOT NULL | 対象月の1日（例：2026-12-01） |
+| f_box_office | INTEGER | NOT NULL | 興収（その契約・その月、円） |
+| f_admission_count | INTEGER | NOT NULL | 入場者数 |
+| f_revenue_share | NUMERIC(5,2) | NOT NULL | 計算時点の歩合率（スナップショット） |
+| f_payment_amount | INTEGER | NOT NULL | 支払額（円） |
+| f_status | SMALLINT | NOT NULL, DEFAULT 0, CHECK(0,1,2) | 0:下書き / 1:確定 / 2:支払済 |
+| f_approved_by | INTEGER | NULL可, FK→t_ADMIN | 承認した管理者（支配人） |
+| f_approved_at | TIMESTAMP | NULL可 | 承認日時 |
+| f_paid_at | TIMESTAMP | NULL可 | 支払日時 |
+| f_created_at | TIMESTAMP | NOT NULL, DEFAULT NOW | 作成日時 |
+
+UNIQUE制約: `(f_contract_id, f_target_month)`（同じ契約・同じ月の精算は1件）
+
+---
+
+### t_ADMIN_LOG（操作ログ）
+
+| カラム | 型 | 制約 | 説明 |
+|--------|----|------|------|
+| f_log_id | SERIAL | PK | ログID |
+| f_admin_id | INTEGER | NOT NULL, FK→t_ADMIN | 操作した管理者 |
+| f_action | VARCHAR(50) | NOT NULL | 操作種別（`login` / `contract.create` / `closing.undo` 等） |
+| f_target | VARCHAR(100) | NULL可 | 操作対象（`contract:12` 等） |
+| f_detail | TEXT | NULL可 | 変更前後のJSONなど |
+| f_created_at | TIMESTAMP | NOT NULL, DEFAULT NOW | 操作日時 |
+
+インデックス: `idx_admin_log_created (f_created_at)`
+
+Go からは `adminauth.WriteLog(db, adminID, action, target, detail)` で1行追加する（docs/admin/06 の 5）。
+
+---
+
 ## 7. ステータスコード一覧
 
 | テーブル | カラム | 値 |
@@ -649,8 +789,14 @@ goods.html（グッズ・売店ページ）の商品ウィザードはフレー�
 | t_SCHEDULE_CHANGE_LOG | f_change_type | `1`:枠振替 / `2`:時刻変更 / `3`:スクリーン変更 / `4`:中止 |
 | t_NOTIFICATION | f_type | `1`:枠振替 / `2`:時刻変更 / `3`:スクリーン変更 / `4`:中止 |
 | t_NOTIFICATION | f_is_read | `0`:未読 / `1`:既読 |
-| t_GOODS_ORDER | f_order_type | `1`:事前注文（予約紐付） / `2`:POS店頭販売 |
+| t_GOODS_ORDER | f_order_type | `1`:事前注文（予約紐付） / `2`:POS店頭販売 / `3`:オンライン単体注文 |
 | t_GOODS_ORDER | f_order_status | `0`:受付・調理/準備中 / `1`:準備完了 / `2`:受け渡し済み / `3`:キャンセル |
+| t_GOODS_ORDER_DETAIL | f_category | `food`:フード・ドリンク / `goods`:グッズ |
+| t_ADMIN | f_role | `manager`:支配人 / `accounting`:経理 / `staff`:スタッフ |
+| t_ADMIN | f_is_active | `0`:無効 / `1`:有効 |
+| t_DISTRIBUTOR | f_is_active | `0`:取引停止 / `1`:取引中 |
+| t_SCREENING_CONTRACT | f_status | `0`:有効 / `1`:終了 / `2`:打ち切り |
+| t_SETTLEMENT | f_status | `0`:下書き / `1`:確定 / `2`:支払済 |
 
 ---
 
@@ -698,6 +844,10 @@ psql hal_cinema < schema.sql
 psql -d hal_cinema -c "\dt"
 ```
 
+### 既存DBへのマイグレーション（2026-12-15 追加分）
+
+`schema.sql` は DB ボリュームを新しく作ったときにしか流れない。すでにデータが入っている DB には `note/migration_20261215_admin.sql` を流して、t_ADMIN の変更・`f_category`・新規5テーブル・初期管理者を追加する（何度流しても同じ結果になる）。実行方法と事前確認（manager／accounting／staff 以外のロールが残っていないか）はファイル先頭のコメントを参照。
+
 ### 接続情報
 
 | 項目 | 値 |
@@ -719,3 +869,5 @@ psql -d hal_cinema -c "\dt"
 | 2026-09-01 | t_GOODS に f_stock_unit（在庫単位）・f_stock_alert_threshold（残りわずかしきい値、商品ごと）を追加。t_GOODS のテーブル定義をDATABASE.mdに追記 | Claude Code |
 | 2026-09-01 | 管理者画面（admin/）のDB設計を追加：t_ADMIN（管理者アカウント）、t_GOODS_ORDER・t_GOODS_ORDER_DETAIL（フード・グッズの事前注文＋POS店頭販売）、t_SCREEN_INCIDENT（スクリーン障害管理）を新設。t_RESERVATION に f_guest_name（ゲスト予約の氏名）を追加 | Claude Code |
 | 2026-09-01 | 設計のみでschema.sqlに未実装だったt_SLOT／t_SCHEDULE_CHANGE_LOG／t_NOTIFICATIONを実装。t_SCHEDULE に f_slot_id 列を追加（f_changed_by は t_ADMIN へのFKとして実装） | Claude Code |
+| 2026-12-15 | 管理者バックエンド統合（docs/admin/02・06）：t_DISTRIBUTOR／t_SCREENING_CONTRACT／t_DAILY_CLOSING／t_SETTLEMENT／t_ADMIN_LOG を新設。t_ADMIN にロールのCHECK（manager／accounting／staff）・f_is_active・f_last_login_at を追加し、初期管理者（admin／acct01／staff01）を投入。t_GOODS_ORDER_DETAIL に f_category を追加。ステータス一覧の f_order_type に 3 を追記。入場記録時の状態更新ルールを追記。既存DB用に note/migration_20261215_admin.sql を追加 | Claude Code |
+| 2026-12-15 | t_GOODS_ORDER に f_accepted_at（受理日時）を追加し、物販の「受付待ち」＝ f_order_status=0 かつ f_accepted_at IS NULL と定義。配給会社4社・既存11作品の上映契約のシードを追加し、t_MOVIE.f_is_showing を契約から自動判定（契約なし＝0）に統一。会員側の注文APIで t_GOODS_ORDER_DETAIL.f_category を保存するよう変更。既存DBは note/migration_20261215_admin.sql（9・10 を追記）で反映 | Claude Code |

@@ -2,12 +2,18 @@
    HAL CINEMA — admin-login.js（No.25 管理者ログイン admin/login.html）
    画面設計書（B_IH31_08_画面設計書.xlsx「画面設計書(管理者ログイン)」「管理者ログイン_項目チェック」）に合わせている
 
-   【モック】ログイン状態はローカルファイル data/admin/session.json で持つ
+   接続先は admin-api.js が自動で決める
+   【API】（Vercel・Live Server など）
+     POST /api/admin/auth/login … 管理者 JWT を受け取り sessionStorage の hal_admin_token に保存
+     GET  /api/admin/me         … ログイン済みならダッシュボードへ
+   【モック】（tools/admin-dev-server.js、http://localhost:5600）
      GET  /mock-api/admin/session      … ログイン中ならダッシュボードへ
-     POST /mock-api/admin/auth/login   … 認証してログイン状態にする（tools/admin-dev-server.js）
-   本実装では POST /api/admin/auth/login に置き換え、トークンを hal_admin_token に保存する
+     POST /mock-api/admin/auth/login   … 認証してログイン状態にする（data/admin/session.json）
    ============================================================ */
 (function () {
+  var API = window.AdminAPI;
+  var MOCK = !API || API.mock;
+
   var MSG = {
     M01: 'IDまたはパスワードが違います',
     M04: 'サーバーに接続できません。時間をおいて再度お試しください',
@@ -16,7 +22,9 @@
   var NOTICE = {
     not_logged_in: { type: 'warn', text: 'ログインしていないため、管理者画面は開けません。ログインしてください。' },
     logged_out: { type: 'info', text: 'ログアウトしました。' },
-    no_server: { type: 'warn', text: 'ログイン状態を確認できません。開発サーバー（node tools/admin-dev-server.js）を起動し、http://localhost:5600 から開いてください。' },
+    no_server: MOCK
+      ? { type: 'warn', text: 'ログイン状態を確認できません。開発サーバー（node tools/admin-dev-server.js）を起動し、http://localhost:5600 から開いてください。' }
+      : { type: 'warn', text: 'サーバー（API）に接続できません。時間をおいて再度お試しください。' },
   };
 
   // 【テスト用】入力ボタンで入れる値（本実装では削除すること）
@@ -65,6 +73,7 @@
     if (!ok) { (code ? pwEl : codeEl).focus(); return; }
 
     btn.disabled = true;   // 二重送信を防ぐ
+    if (!MOCK) { loginApi(code, pw); return; }
     fetch('/mock-api/admin/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -91,6 +100,22 @@
     });
   }
 
+  // Go API でログイン（POST /api/admin/auth/login → {token, code, name, role}）
+  function loginApi(code, pw) {
+    API.post('/api/admin/auth/login', { code: code, password: pw }, { noRedirect: true }).then(function (r) {
+      API.setToken(r.token);
+      sessionStorage.setItem('hal_admin_id', r.code);
+      sessionStorage.setItem('hal_admin_role', r.role);
+      sessionStorage.setItem('hal_admin_name', r.name || '');
+      location.href = 'index.html';
+    }).catch(function (err) {
+      // 3. 認証チェック（ID違い・パスワード違い・無効アカウントは同じ 401）／4. 通信チェック
+      showAlert(err.status === 401 ? MSG.M01 : MSG.M04);
+      if (err.status === 401) { pwEl.value = ''; pwEl.focus(); }
+      btn.disabled = false;
+    });
+  }
+
   function togglePassword() {
     var show = pwEl.type === 'password';
     pwEl.type = show ? 'text' : 'password';
@@ -107,16 +132,29 @@
 
     showNotice(new URLSearchParams(location.search).get('reason'));
 
-    // 1. ログイン済み（ファイルがログイン状態）ならダッシュボードへ
-    fetch('/mock-api/admin/session', { cache: 'no-store' })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (s) { if (s && s.logged_in) location.replace('index.html'); })
-      .catch(function () {});
+    // 1. ログイン済みならダッシュボードへ（API：トークンが有効か／モック：ファイルがログイン状態か）
+    if (!MOCK) {
+      if (API.token()) {
+        API.get('/api/admin/me', { noRedirect: true })
+          .then(function (s) { if (s && s.logged_in) location.replace('index.html'); })
+          .catch(function () { API.clearToken(); });
+      }
+    } else {
+      fetch('/mock-api/admin/session', { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (s) { if (s && s.logged_in) location.replace('index.html'); })
+        .catch(function () {});
+    }
 
     form.addEventListener('submit', login);
     document.getElementById('pw-toggle').addEventListener('click', togglePassword);
 
     // 【テスト用】ログインID・パスワードの入力ボタン（本実装では削除すること）
+    // モックのパスワードは DB の管理者とは別物なので、API につなぐときは出さない
+    if (!MOCK) {
+      var testBox = document.querySelector('.login-card__test');
+      if (testBox) testBox.style.display = 'none';
+    }
     document.getElementById('test-fill-btn').addEventListener('click', function () {
       codeEl.value = TEST_ACCOUNT.code;
       pwEl.value = TEST_ACCOUNT.password;

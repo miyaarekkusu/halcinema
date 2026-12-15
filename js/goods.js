@@ -83,16 +83,16 @@
   ];
 
   var SIMPLE_OPTIONS = {
-    hotdog:  { title:'🌭 ホットドッグ',     items:[ { id:'hd-plain',  label:'プレーン',           sub:'マスタード＆ケチャップ',  price:350, img:'../images/hotdog_plain.png'  }, { id:'hd-cheese', label:'チーズホットドッグ', sub:'チェダーチーズソース',    price:420, img:'../images/hotdog_cheese.png' }, { id:'hd-spicy',  label:'スパイシー',          sub:'ハラペーニョ＆チリ',      price:420, img:'../images/hotdog_spicy.png'  }, { id:'hd-hal',    label:'どて煮ドッグ',        sub:'名古屋名物どて煮ソース',  price:480, img:'../images/hotdog_dote.png',   badge:'HAL限定' } ] },
-    nachos:  { title:'🧀 ナチョス',         items:[ { id:'na-s-cheese', label:'S チーズ', sub:'チーズソース', price:400, img:'../images/nachos_s_cheese.png' }, { id:'na-l-cheese', label:'L チーズ', sub:'チーズソース', price:550, img:'../images/nachos_ｌ_cheese.png' }, { id:'na-s-salsa', label:'S サルサ', sub:'サルサソース', price:400, img:'../images/nachos_s_salsa.png' }, { id:'na-l-salsa', label:'L サルサ', sub:'サルサソース', price:550, img:'../images/nachos_l_salsa.png' }, { id:'na-s-miso', label:'S 赤味噌', sub:'HAL限定', price:450, img:'../images/nachos_s_miso.png', badge:'HAL限定' }, { id:'na-l-miso', label:'L 赤味噌', sub:'HAL限定', price:600, img:'../images/nachos_l_miso.png', badge:'HAL限定' } ] },
-    fries:   { title:'🍟 フライドポテト',   items:[ { id:'fr-s-salt', label:'S 塩', sub:'', price:280, img:'../images/potato_salt.png' }, { id:'fr-m-salt', label:'M 塩', sub:'', price:380, img:'../images/potato_salt.png' }, { id:'fr-s-cheese', label:'S チーズ', sub:'', price:320 }, { id:'fr-m-cheese', label:'M チーズ', sub:'', price:420 } ] },
-    ice:     { title:'🍦 アイスクリーム',   items:[ { id:'ic-vanilla', label:'バニラ', sub:'Vanilla', price:350, img:'../images/softcream_vanilla.png' }, { id:'ic-choco', label:'チョコレート', sub:'Chocolate', price:350, img:'../images/softcream_chocolate.png' }, { id:'ic-matcha', label:'抹茶', sub:'Matcha', price:380, img:'../images/softcream_matcha.png' }, { id:'ic-mix', label:'ミックス', sub:'Mix (2 flavors)', price:390, img:'../images/softcream_mix.png' }, { id:'ic-ogura', label:'小倉バニラ', sub:'Ogura × Vanilla', price:420, img:'../images/softcream_azuki.png', badge:'HAL限定' } ] },
-    tshirt:  { title:'👕 HAL限定Tシャツ',   items:[ { id:'ts-s', label:'S サイズ', sub:'', price:2800 }, { id:'ts-m', label:'M サイズ', sub:'', price:2800 }, { id:'ts-l', label:'L サイズ', sub:'', price:2800 }, { id:'ts-xl', label:'XL サイズ', sub:'', price:2800 } ] },
-    tumbler: { title:'🥛 HALオリジナルタンブラー', items:[ { id:'tum-black', label:'ブラック', sub:'', price:1800 }, { id:'tum-red', label:'レッド', sub:'', price:1800 } ] },
-    badge:   { title:'🎖️ 缶バッジセット',   items:[ { id:'bdg-a', label:'Aセット（シネマデザイン）', sub:'', price:800 }, { id:'bdg-b', label:'Bセット（HALロゴデザイン）', sub:'', price:800 }, { id:'bdg-c', label:'Cセット（上映作品デザイン）', sub:'', price:900 } ] },
-    poster:  { title:'🖼️ 映画ポスター A3',  items:[ { id:'pos-a', label:'縦型・スタンダード', sub:'', price:1200 }, { id:'pos-b', label:'横型・パノラマ版', sub:'', price:1200 } ] },
-    keychain:{ title:'🔑 キーチェーン',      items:[ { id:'key-a', label:'映写機デザイン', sub:'', price:600 }, { id:'key-b', label:'HALロゴデザイン', sub:'', price:600 }, { id:'key-c', label:'ポップコーンデザイン', sub:'', price:600 } ] },
-    blanket: { title:'🧣 映画ブランケット',  items:[ { id:'blk-navy', label:'ネイビー', sub:'', price:2200 }, { id:'blk-gray', label:'グレー', sub:'', price:2200 }, { id:'blk-black', label:'ブラック', sub:'', price:2200 } ] },
+    hotdog:  { category:'food', title:'🌭 ホットドッグ',     items:[ { id:'hd-plain',  label:'プレーン',           sub:'マスタード＆ケチャップ',  price:350, img:'../images/hotdog_plain.png'  }, { id:'hd-cheese', label:'チーズホットドッグ', sub:'チェダーチーズソース',    price:420, img:'../images/hotdog_cheese.png' }, { id:'hd-spicy',  label:'スパイシー',          sub:'ハラペーニョ＆チリ',      price:420, img:'../images/hotdog_spicy.png'  }, { id:'hd-hal',    label:'どて煮ドッグ',        sub:'名古屋名物どて煮ソース',  price:480, img:'../images/hotdog_dote.png',   badge:'HAL限定' } ] },
+    nachos:  { category:'food', title:'🧀 ナチョス',         items:[ { id:'na-s-cheese', label:'S チーズ', sub:'チーズソース', price:400, img:'../images/nachos_s_cheese.png' }, { id:'na-l-cheese', label:'L チーズ', sub:'チーズソース', price:550, img:'../images/nachos_ｌ_cheese.png' }, { id:'na-s-salsa', label:'S サルサ', sub:'サルサソース', price:400, img:'../images/nachos_s_salsa.png' }, { id:'na-l-salsa', label:'L サルサ', sub:'サルサソース', price:550, img:'../images/nachos_l_salsa.png' }, { id:'na-s-miso', label:'S 赤味噌', sub:'HAL限定', price:450, img:'../images/nachos_s_miso.png', badge:'HAL限定' }, { id:'na-l-miso', label:'L 赤味噌', sub:'HAL限定', price:600, img:'../images/nachos_l_miso.png', badge:'HAL限定' } ] },
+    fries:   { category:'food', title:'🍟 フライドポテト',   items:[ { id:'fr-s-salt', label:'S 塩', sub:'', price:280, img:'../images/potato_salt.png' }, { id:'fr-m-salt', label:'M 塩', sub:'', price:380, img:'../images/potato_salt.png' }, { id:'fr-s-cheese', label:'S チーズ', sub:'', price:320 }, { id:'fr-m-cheese', label:'M チーズ', sub:'', price:420 } ] },
+    ice:     { category:'food', title:'🍦 アイスクリーム',   items:[ { id:'ic-vanilla', label:'バニラ', sub:'Vanilla', price:350, img:'../images/softcream_vanilla.png' }, { id:'ic-choco', label:'チョコレート', sub:'Chocolate', price:350, img:'../images/softcream_chocolate.png' }, { id:'ic-matcha', label:'抹茶', sub:'Matcha', price:380, img:'../images/softcream_matcha.png' }, { id:'ic-mix', label:'ミックス', sub:'Mix (2 flavors)', price:390, img:'../images/softcream_mix.png' }, { id:'ic-ogura', label:'小倉バニラ', sub:'Ogura × Vanilla', price:420, img:'../images/softcream_azuki.png', badge:'HAL限定' } ] },
+    tshirt:  { category:'goods', title:'👕 HAL限定Tシャツ',   items:[ { id:'ts-s', label:'S サイズ', sub:'', price:2800 }, { id:'ts-m', label:'M サイズ', sub:'', price:2800 }, { id:'ts-l', label:'L サイズ', sub:'', price:2800 }, { id:'ts-xl', label:'XL サイズ', sub:'', price:2800 } ] },
+    tumbler: { category:'goods', title:'🥛 HALオリジナルタンブラー', items:[ { id:'tum-black', label:'ブラック', sub:'', price:1800 }, { id:'tum-red', label:'レッド', sub:'', price:1800 } ] },
+    badge:   { category:'goods', title:'🎖️ 缶バッジセット',   items:[ { id:'bdg-a', label:'Aセット（シネマデザイン）', sub:'', price:800 }, { id:'bdg-b', label:'Bセット（HALロゴデザイン）', sub:'', price:800 }, { id:'bdg-c', label:'Cセット（上映作品デザイン）', sub:'', price:900 } ] },
+    poster:  { category:'goods', title:'🖼️ 映画ポスター A3',  items:[ { id:'pos-a', label:'縦型・スタンダード', sub:'', price:1200 }, { id:'pos-b', label:'横型・パノラマ版', sub:'', price:1200 } ] },
+    keychain:{ category:'goods', title:'🔑 キーチェーン',      items:[ { id:'key-a', label:'映写機デザイン', sub:'', price:600 }, { id:'key-b', label:'HALロゴデザイン', sub:'', price:600 }, { id:'key-c', label:'ポップコーンデザイン', sub:'', price:600 } ] },
+    blanket: { category:'goods', title:'🧣 映画ブランケット',  items:[ { id:'blk-navy', label:'ネイビー', sub:'', price:2200 }, { id:'blk-gray', label:'グレー', sub:'', price:2200 }, { id:'blk-black', label:'ブラック', sub:'', price:2200 } ] },
   };
 
   var WZ   = { mode:null, config:null, steps:[], current:0, data:{} };
@@ -430,26 +430,28 @@
         var mixNames = WZ.data.pcMixFlavors.map(function (id) { var fm = PC_FLAVORS.find(function (f) { return f.id === id; }); return fm ? fm.label : id; });
         lbl += '（' + mixNames.join('・') + '）';
       }
-      item = { label:'🍿 ポップコーン ' + WZ.config.size.toUpperCase() + ' ' + lbl, price:price };
+      item = { label:'🍿 ポップコーン ' + WZ.config.size.toUpperCase() + ' ' + lbl, price:price, category:'food' };
     } else if (mode === 'drink') {
       var d = DRINKS.find(function (d) { return d.id === WZ.data.drinkType; });
       var tl = { hot:' ホット', iced:' アイス', ice:' 氷あり', 'no-ice':' 氷なし' }[WZ.data.drinkTemp] || '';
-      item = { label:'🥤 ドリンク ' + WZ.config.size.toUpperCase() + ' ' + (d ? d.label : '') + tl, price: d ? d.price[WZ.config.size] : 0 };
+      item = { label:'🥤 ドリンク ' + WZ.config.size.toUpperCase() + ' ' + (d ? d.label : '') + tl, price: d ? d.price[WZ.config.size] : 0, category:'food' };
     } else if (mode === 'set') {
       var s = WZ.config.set;
       var f4 = PC_FLAVORS.find(function (f) { return f.id === WZ.data.pcFlavor; });
       var pc = PC_BASE[s.pcSize] + (f4 ? (f4.priceAdd[s.pcSize] || 0) : 0);
       var dt = 0;
       s.drinkSlots.forEach(function (sl, i) { var d4 = DRINKS.find(function (d) { return d.id === WZ.data['drinkType'+i]; }); if (d4) dt += d4.price[sl.size]; });
-      item = { label: s.icon + ' ' + s.name, price: pc + dt - s.discount };
+      item = { label: s.icon + ' ' + s.name, price: pc + dt - s.discount, category:'food' };
     } else if (mode === 'fries') {
       var ft2 = FRIES_TYPES.find(function (t) { return t.id === WZ.data.friesType; });
       var ff2 = FRIES_FLAVORS.find(function (f) { return f.id === WZ.data.friesFlavor; });
       var friesTotal = (ft2 ? ft2.price : 0) + (ff2 ? (ff2.priceAdd || 0) : 0);
-      item = { label: '🍟 ' + (ft2 ? ft2.label : '') + '（' + (ff2 ? ff2.label : '') + '）', price: friesTotal };
+      item = { label: '🍟 ' + (ft2 ? ft2.label : '') + '（' + (ff2 ? ff2.label : '') + '）', price: friesTotal, category:'food' };
     } else if (mode === 'simple') {
       var si3 = WZ.data.simpleItemData;
-      item = { label: SIMPLE_OPTIONS[WZ.config.item].title + ' ' + (si3 ? si3.label : ''), price: si3 ? si3.price : 0 };
+      var grp = SIMPLE_OPTIONS[WZ.config.item];
+      // 売上集計でフード/グッズを分けるため、どのカタロググループから追加したかで区分を決める
+      item = { label: grp.title + ' ' + (si3 ? si3.label : ''), price: si3 ? si3.price : 0, category: grp.category || 'food' };
     }
     if (item) { cart.push(item); renderCart(); }
   }
@@ -540,11 +542,11 @@
   document.getElementById('btn-next').addEventListener('click', function () {
     if (MODE === 'wizard') {
       var existing = JSON.parse(sessionStorage.getItem('halcinema_seats') || '{}');
-      existing.foods = cart.map(function (item) { return { name: item.label, price: item.price, count: 1 }; });
+      existing.foods = cart.map(function (item) { return { name: item.label, price: item.price, count: 1, category: item.category || 'food' }; });
       sessionStorage.setItem('halcinema_seats', JSON.stringify(existing));
       window.location.href = 'order-confirm.html';
     } else if (MODE === 'booking') {
-      var goodsCart = cart.map(function (item) { return { name: item.label, price: item.price, qty: 1 }; });
+      var goodsCart = cart.map(function (item) { return { name: item.label, price: item.price, qty: 1, category: item.category || 'food' }; });
       sessionStorage.setItem('goodsCart', JSON.stringify(goodsCart));
       window.location.href = 'payment.html';
     } else {
@@ -557,7 +559,7 @@
         window.location.href = 'login.html?redirect=goods.html';
         return;
       }
-      var standaloneCart = cart.map(function (item) { return { name: item.label, price: item.price, qty: 1 }; });
+      var standaloneCart = cart.map(function (item) { return { name: item.label, price: item.price, qty: 1, category: item.category || 'food' }; });
       sessionStorage.setItem('goodsCart', JSON.stringify(standaloneCart));
       window.location.href = 'payment.html';
     }

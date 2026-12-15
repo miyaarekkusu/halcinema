@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>物販 | HAL CINEMA 管理者画面</title>
+  <link rel="stylesheet" href="admin.css">
+  <!-- G08 物販（docs/admin/07_shop.md 4章）専用のスタイル。admin.css は変更しない -->
+  <style>
+    .shop-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .shop-head .page-title { margin-bottom: 4px; }
+    .shop-lead { color: var(--ad-text-muted); font-size: 12px; }
+    .shop-cat button { padding: 9px 22px; font-size: 13px; font-weight: 700; }
+
+    /* 受け取り照会 */
+    .shop-lookup { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .shop-lookup .toolbar__search { flex: 1; min-width: 0; max-width: 360px; }
+
+    /* タブの件数 */
+    .shop-count { display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--ad-surface3); color: var(--ad-text); font-size: 11px; line-height: 18px; text-align: center; }
+    .shop-count--hot { background: var(--ad-red); color: #fff; }
+
+    /* 注文カード（受付・受理中） */
+    .shop-orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .shop-col-title { font-size: 13px; font-weight: 700; margin: 4px 0 10px; color: var(--ad-text-sub); }
+    .shop-card { background: var(--ad-surface); border: 1px solid var(--ad-border); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .shop-card--urgent { border-color: rgba(232,33,43,0.6); }
+    .shop-card--ready { border-color: rgba(74,222,128,0.5); }
+    .shop-card__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .shop-card__code { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .shop-card__meta { font-size: 12px; color: var(--ad-text-sub); line-height: 1.6; }
+    .shop-card__meta b { color: var(--ad-text); }
+    .shop-items { list-style: none; font-size: 13px; border-top: 1px solid var(--ad-border); border-bottom: 1px solid var(--ad-border); padding: 6px 0; }
+    .shop-items li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+    .shop-items li.is-other { color: var(--ad-text-muted); font-size: 12px; }
+    .shop-items__qty { font-weight: 700; white-space: nowrap; }
+    .shop-card__total { display: flex; justify-content: space-between; font-size: 13px; }
+    .shop-card__actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .shop-card__actions .toolbar__btn { padding: 8px 14px; }
+    .shop-empty { grid-column: 1 / -1; background: var(--ad-surface); border: 1px dashed var(--ad-border); border-radius: 10px; padding: 28px 16px; text-align: center; color: var(--ad-text-muted); font-size: 13px; }
+
+    /* 在庫 */
+    .admin-table tr.shop-row--out td { background: rgba(232,33,43,0.08); }
+    .admin-table tr.shop-row--low td { background: rgba(250,204,21,0.06); }
+    .shop-stock-num { font-weight: 700; }
+    .shop-summary { font-size: 13px; color: var(--ad-text-sub); margin: 0 0 12px; }
+    .shop-summary b { color: var(--ad-text); font-size: 15px; }
+    .table-wrap .admin-table.shop-history { min-width: 1060px; }
+    .shop-history td:nth-child(-n+3), .shop-history td:nth-child(n+5) { white-space: nowrap; }
+    .shop-cart-row .pos-cart__row-remove { justify-self: end; }
+
+    /* POS */
+    .pos-product { position: relative; }
+    .pos-product:disabled { opacity: 0.4; cursor: not-allowed; border-color: var(--ad-border); background: var(--ad-surface); }
+    .pos-product__stock { display: block; font-size: 11px; color: var(--ad-text-muted); margin-top: 4px; }
+    .pos-product__stock--low { color: #facc15; }
+    .shop-qty { display: inline-flex; align-items: center; gap: 4px; }
+    .shop-qty button { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--ad-border); background: var(--ad-surface2); color: var(--ad-text); cursor: pointer; font-family: inherit; }
+    .shop-qty span { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+    .shop-cart-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 13px; padding-bottom: 8px; border-bottom: 1px solid var(--ad-border); }
+    .shop-cart-row__name { color: var(--ad-text-sub); min-width: 0; overflow-wrap: anywhere; }
+    .shop-cart-row__sub { text-align: right; font-variant-numeric: tabular-nums; }
+    .shop-pay { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; font-size: 12px; }
+    .shop-pay .segmented { display: flex; }
+    .shop-pay .segmented button { flex: 1; padding: 7px 4px; }
+    .shop-pay__row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .shop-pay__row input { width: 120px; min-width: 0; text-align: right; }
+    .shop-pay__row[hidden] { display: none; }
+    .shop-pay__hint { color: #fca5a5; }
+    .shop-pay__hint[hidden] { display: none; }
+    .shop-receipt { font-size: 12px; color: var(--ad-green); margin-top: 10px; line-height: 1.6; }
+    .shop-receipt[hidden] { display: none; }
+
+    /* 照会結果モーダル */
+    .shop-result__msg { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+    .shop-result--ok .shop-result__msg { color: var(--ad-green); }
+    .shop-result--error .shop-result__msg { color: #fca5a5; }
+    .shop-result--warn .shop-result__msg { color: #facc15; }
+    .shop-result__rows { display: grid; grid-template-columns: 76px 1fr; gap: 6px 12px; font-size: 13px; }
+    .shop-result__key { color: var(--ad-text-muted); }
+    #lookup-modal .ad-modal__foot { flex-wrap: wrap; }
+
+    .shop-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+    .shop-foot .note { margin-top: 0; }
+
+    @media (max-width: 480px) {
+      .shop-cat { width: 100%; display: flex; }
+      .shop-cat button { flex: 1; }
+      .pos-products { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body data-page="shop">
+
+<div class="admin-screen">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__logo">
+      <span class="sidebar__brand">HAL CINEMA</span>
+      <span class="sidebar__sub">管理者画面</span>
+    </div>
+    <nav class="sidebar__nav">
+      <p class="sidebar__section-label">概要</p>
+      <ul class="sidebar__list">
+        <li data-roles="manager,accounting,staff"><a class="sidebar__item" data-page="dashboard" href="index.html">ダッシュボード</a></li>
+      </ul>
+      <p class="sidebar__section-label">編成</p>
+      <ul class="sidebar__list">
+        <li data-roles="manager"><a class="sidebar__item" data-page="movies" href="movies.html">作品・配給</a></li>
+        <li data-roles="manager"><a class="sidebar__item" data-page="schedule" href="schedule.html">枠割り当て</a></li>
+      </ul>
+      <p class="sidebar__section-label">経理</p>
+      <ul class="sidebar__list">
+        <li data-roles="manager,accounting"><a class="sidebar__item" data-page="sales" href="sales.html">売上・精算</a></li>
+      </ul>
+      <p class="sidebar__section-label">現場</p>
+      <ul class="sidebar__list">
+        <li data-roles="manager,staff"><a class="sidebar__item" data-page="gate" href="gate.html">窓口</a></li>
+        <li data-roles="manager,staff"><a class="sidebar__item" data-page="shop" href="shop.html">物販</a></li>
+      </ul>
+      <p class="sidebar__section-label">システム</p>
+      <ul class="sidebar__list">
+        <li data-roles="manager"><a class="sidebar__item" data-page="settings" href="settings.html">設定</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <div class="main-col">
+
+    <header class="topbar">
+      <div class="topbar__left">
+        <button class="topbar__menu-btn" id="sidebar-toggle" aria-label="メニュー">
+          <span></span><span></span><span></span>
+        </button>
+        <nav class="topbar__breadcrumb">
+          <span class="topbar__breadcrumb-root">管理者画面</span>
+          <span class="topbar__breadcrumb-sep">›</span>
+          <span class="topbar__breadcrumb-current">物販</span>
+        </nav>
+      </div>
+      <div class="topbar__right">
+        <!-- id を qr-test-btn にしない：admin-common.js のランダム表示ではなく shop.js で実データを照会する -->
+        <button class="topbar__qr-btn" id="shop-qr-btn" type="button">QRコード読み取り（テスト）</button>
+        <span class="topbar__user" id="topbar-user">admin</span>
+        <button class="topbar__logout" id="logout-btn">ログアウト</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <section class="page-section">
+        <div class="shop-head">
+          <div>
+            <h1 class="page-title">物販</h1>
+            <p class="shop-lead">スタッフ用端末 ／ 事前注文・オンライン注文の受付〜受け渡しと、店頭販売（POS）を行います</p>
+          </div>
+          <div class="segmented shop-cat" id="shop-cat" role="group" aria-label="フード／グッズ切替">
+            <button type="button" data-cat="food" class="is-active">フード</button>
+            <button type="button" data-cat="goods">グッズ</button>
+          </div>
+        </div>
+
+        <form class="shop-lookup" id="lookup-form" autocomplete="off">
+          <input class="toolbar__search" type="search" id="lookup-input" placeholder="注文番号（F-123456）または QR コード" aria-label="注文番号または QR コード">
+          <button class="toolbar__btn toolbar__btn--primary" type="submit">照会</button>
+        </form>
+
+        <div class="subtab-nav">
+          <button class="subtab-item subtab-item--active" data-tab="reception">受付<span class="shop-count" id="count-reception">0</span></button>
+          <button class="subtab-item" data-tab="processing">受理中<span class="shop-count" id="count-processing">0</span></button>
+          <button class="subtab-item" data-tab="inventory">在庫<span class="shop-count" id="count-inventory">0</span></button>
+          <button class="subtab-item" data-tab="pos">POS（店頭販売）</button>
+          <button class="subtab-item" data-tab="history">履歴</button>
+        </div>
+
+        <!-- ① 受付：まだ受理していない事前注文・オンライン注文（f_order_status 0 かつ f_accepted_at NULL） -->
+        <div class="subtab-pane" data-tab-pane="reception">
+          <p class="shop-summary" id="reception-summary"></p>
+          <div class="shop-orders" id="reception-list"></div>
+        </div>
+
+        <!-- ② 受理中：準備中 → 準備完了 → 受け渡し -->
+        <div class="subtab-pane" data-tab-pane="processing" hidden>
+          <div class="toolbar">
+            <input class="toolbar__search" type="search" id="processing-search" placeholder="注文番号・氏名で検索…">
+          </div>
+          <p class="shop-col-title" id="processing-ready-title">準備完了（受け渡し待ち）</p>
+          <div class="shop-orders" id="processing-ready"></div>
+          <p class="shop-col-title" id="processing-making-title">準備中</p>
+          <div class="shop-orders" id="processing-making"></div>
+        </div>
+
+        <!-- ③ 在庫 -->
+        <div class="subtab-pane" data-tab-pane="inventory" hidden>
+          <div class="toolbar">
+            <select class="toolbar__select" id="inventory-filter" aria-label="在庫の状態">
+              <option value="">すべての商品</option>
+              <option value="alert">欠品・残りわずかのみ</option>
+            </select>
+          </div>
+          <p class="shop-summary" id="inventory-summary"></p>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>商品</th><th>区分</th><th class="numeric">単価</th><th class="numeric">在庫</th><th class="numeric">しきい値</th><th>状態</th></tr>
+              </thead>
+              <tbody id="inventory-tbody"></tbody>
+            </table>
+          </div>
+          <p class="note">※ 入荷・在庫の調整はダッシュボードの「<a href="index.html#stock" style="color:inherit">在庫・発注</a>」タブで行います。この画面では販売・キャンセルによる増減だけを反映します。</p>
+        </div>
+
+        <!-- ④ POS（店頭販売） -->
+        <div class="subtab-pane" data-tab-pane="pos" hidden>
+          <div class="pos-layout">
+            <div class="pos-products" id="pos-products"></div>
+            <div class="pos-cart">
+              <p class="pos-cart__title">会計中の内容</p>
+              <div class="pos-cart__list" id="pos-cart-list"></div>
+              <p class="pos-cart__empty" id="pos-cart-empty">商品を選択してください</p>
+              <div class="pos-cart__total"><span>合計</span><span id="pos-total">¥0</span></div>
+              <div class="shop-pay">
+                <div class="segmented" id="pos-pay" role="group" aria-label="支払方法">
+                  <button type="button" data-pay="3" class="is-active">現金</button>
+                  <button type="button" data-pay="1">クレジット</button>
+                  <button type="button" data-pay="2">電子マネー</button>
+                </div>
+                <div class="shop-pay__row" id="pos-cash-row">
+                  <label for="pos-cash">お預かり</label>
+                  <input class="toolbar__search" type="number" id="pos-cash" min="0" step="10" inputmode="numeric" placeholder="ちょうど">
+                </div>
+                <div class="shop-pay__row" id="pos-change-row" hidden><span>おつり</span><b id="pos-change">¥0</b></div>
+                <span class="shop-pay__hint" id="pos-cash-hint" hidden>お預かりが合計より少なくなっています</span>
+              </div>
+              <button class="toolbar__btn toolbar__btn--primary" type="button" id="pos-checkout" style="width:100%;" disabled>会計する</button>
+              <button class="toolbar__btn toolbar__btn--sm" type="button" id="pos-clear" style="width:100%; margin-top:8px;">すべて取り消す</button>
+              <p class="shop-receipt" id="pos-receipt" hidden></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ⑤ 履歴 -->
+        <div class="subtab-pane" data-tab-pane="history" hidden>
+          <div class="toolbar">
+            <select class="toolbar__select" id="history-date" aria-label="日付">
+              <option value="today">本日</option>
+              <option value="">すべての日</option>
+            </select>
+            <select class="toolbar__select" id="history-type" aria-label="種別">
+              <option value="">すべての種別</option>
+              <option value="1">事前注文</option>
+              <option value="2">店頭販売</option>
+              <option value="3">オンライン</option>
+            </select>
+            <select class="toolbar__select" id="history-status" aria-label="状態">
+              <option value="">すべての状態</option>
+              <option value="2">受け渡し済み</option>
+              <option value="3">キャンセル</option>
+            </select>
+            <input class="toolbar__search" type="search" id="history-search" placeholder="注文番号・氏名・予約番号で検索…">
+          </div>
+          <p class="shop-summary" id="history-summary"></p>
+          <div class="table-wrap">
+            <table class="admin-table shop-history">
+              <thead>
+                <tr><th>注文番号</th><th>注文日時</th><th>種別</th><th>内容</th><th class="numeric">金額</th><th>支払</th><th>状態</th><th>受理</th><th>受け渡し</th><th>担当</th></tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="shop-foot">
+          <p class="note">※ モック：注文は data/admin/shop-sample.json、商品・在庫は seed.json（db.json）のテストデータ。受理・受け渡し・会計・在庫の増減はこのブラウザにだけ保存されます。</p>
+          <button class="toolbar__btn toolbar__btn--sm" type="button" id="shop-reset">物販のテストデータに戻す</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 受け取り照会（QR／注文番号）。他の作業中でも画面の上に割り込んで表示する -->
+<div class="ad-modal-backdrop" id="lookup-modal" hidden>
+  <div class="ad-modal" role="dialog" aria-modal="true" aria-labelledby="lookup-title">
+    <div class="ad-modal__head">
+      <span class="ad-modal__title" id="lookup-title">注文の照会</span>
+      <button class="ad-modal__close" type="button" data-close-modal aria-label="閉じる">×</button>
+    </div>
+    <div class="ad-modal__body" id="lookup-body"></div>
+    <div class="ad-modal__foot" id="lookup-foot"></div>
+  </div>
+</div>
+
+<script src="../js/config.js"></script>
+<script src="admin-api.js" defer></script>
+<script src="admin-common.js" defer></script>
+<script src="admin-office.js" defer></script>
+<script src="admin-data.js" defer></script>
+<script src="shop.js" defer></script>
+</body>
+</html>

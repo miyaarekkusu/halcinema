@@ -43,6 +43,8 @@ type GoodsOrderDetail struct {
 	ItemName  string `gorm:"column:f_item_name"`
 	Quantity  int    `gorm:"column:f_quantity"`
 	UnitPrice int    `gorm:"column:f_unit_price"`
+	// Category は売上集計でフード/グッズを分けるための区分（'food' | 'goods'）。
+	Category string `gorm:"column:f_category"`
 }
 
 func (GoodsOrderDetail) TableName() string { return "t_goods_order_detail" }
@@ -59,6 +61,27 @@ type itemReq struct {
 	Name  string `json:"name"`
 	Price int    `json:"price"`
 	Qty   int    `json:"qty"`
+	// Category は省略可。省略時は旧クライアント／旧sessionStorageとの互換のため "food"。
+	Category string `json:"category,omitempty"`
+}
+
+const (
+	CategoryFood  = "food"
+	CategoryGoods = "goods"
+)
+
+// normalizeCategory はリクエストの category を正規化する。
+// 空（未指定）は "food"、"food"/"goods" はそのまま、それ以外（大文字違い等も含む）は
+// ok=false を返す。
+func normalizeCategory(raw string) (category string, ok bool) {
+	switch raw {
+	case "":
+		return CategoryFood, true
+	case CategoryFood, CategoryGoods:
+		return raw, true
+	default:
+		return "", false
+	}
 }
 
 type createReq struct {
@@ -108,6 +131,12 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 		if name == "" || it.Price < 0 || it.Qty <= 0 {
 			continue
 		}
+		cat, ok := normalizeCategory(it.Category)
+		if !ok {
+			jsonError(w, "invalid category: must be 'food' or 'goods'", http.StatusBadRequest)
+			return
+		}
+		it.Category = cat
 		items = append(items, it)
 	}
 	if len(items) == 0 {
@@ -153,6 +182,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 				ItemName:  it.Name,
 				Quantity:  it.Qty,
 				UnitPrice: it.Price,
+				Category:  it.Category,
 			}
 			if err := tx.Create(&detail).Error; err != nil {
 				return err
@@ -223,6 +253,7 @@ type orderDetailRow struct {
 	ItemName  string `gorm:"column:f_item_name"`
 	Quantity  int    `gorm:"column:f_quantity"`
 	UnitPrice int    `gorm:"column:f_unit_price"`
+	Category  string `gorm:"column:f_category"`
 }
 
 func (h *Handler) GetOne(w http.ResponseWriter, r *http.Request) {
@@ -246,16 +277,17 @@ func (h *Handler) GetOne(w http.ResponseWriter, r *http.Request) {
 
 	var rows []orderDetailRow
 	h.db.Table("t_goods_order_detail").
-		Select("f_item_name, f_quantity, f_unit_price").
+		Select("f_item_name, f_quantity, f_unit_price, f_category").
 		Where("f_order_id = ?", order.OrderID).
 		Scan(&rows)
 
 	items := make([]map[string]any, len(rows))
 	for i, row := range rows {
 		items[i] = map[string]any{
-			"name":  row.ItemName,
-			"qty":   row.Quantity,
-			"price": row.UnitPrice,
+			"name":     row.ItemName,
+			"qty":      row.Quantity,
+			"price":    row.UnitPrice,
+			"category": row.Category,
 		}
 	}
 

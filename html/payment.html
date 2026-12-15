@@ -529,7 +529,9 @@
                 headers: headers,
                 body: JSON.stringify({
                   items: ticketData.foods.map(function(f) {
-                    return { name: f.name, price: f.price, qty: f.count || 1 };
+                    // category（food/goods）は goods.js でカート追加時に決定済み。
+                    // 旧データ（category無し）はAPI側で food 扱いになる。
+                    return { name: f.name, price: f.price, qty: f.count || 1, category: f.category };
                   }),
                   paymentMethod: payMethodCode,
                   reservationId: data.reservationId
@@ -607,7 +609,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
           body: JSON.stringify({
-            items: goodsCart.map(function(i) { return { name: i.name, price: i.price, qty: i.qty }; }),
+            items: goodsCart.map(function(i) { return { name: i.name, price: i.price, qty: i.qty, category: i.category }; }),
             paymentMethod: payMethodCode
           })
         });

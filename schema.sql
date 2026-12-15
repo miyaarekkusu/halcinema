@@ -313,16 +313,22 @@ CREATE INDEX idx_member_card_member_id ON t_MEMBER_CARD (f_member_id);
 
 -- ============================================================
 --  17. 管理者テーブル  t_ADMIN
+--  ※ f_role: manager=支配人 / accounting=経理 / staff=スタッフ の3種のみ。
+--     f_is_active=0 のアカウントはログイン不可（設定画面で無効化する）。
 -- ============================================================
 CREATE TABLE t_ADMIN (
-    f_admin_id    SERIAL        PRIMARY KEY,
-    f_admin_code  VARCHAR(50)   NOT NULL,
-    f_admin_name  VARCHAR(50)   NOT NULL,
-    f_password    VARCHAR(255)  NOT NULL,
-    f_role        VARCHAR(20)   NOT NULL DEFAULT 'staff',
-    f_created_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    f_admin_id       SERIAL        PRIMARY KEY,
+    f_admin_code     VARCHAR(50)   NOT NULL,
+    f_admin_name     VARCHAR(50)   NOT NULL,
+    f_password       VARCHAR(255)  NOT NULL,
+    f_role           VARCHAR(20)   NOT NULL DEFAULT 'staff',
+    f_is_active      SMALLINT      NOT NULL DEFAULT 1
+        CHECK (f_is_active IN (0, 1)),
+    f_last_login_at  TIMESTAMP,
+    f_created_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT uq_admin_code UNIQUE (f_admin_code)
+    CONSTRAINT uq_admin_code UNIQUE (f_admin_code),
+    CONSTRAINT ck_admin_role CHECK (f_role IN ('manager', 'accounting', 'staff'))
 );
 
 -- ============================================================
@@ -385,6 +391,7 @@ CREATE TABLE t_GOODS_ORDER (
     f_qr_code         VARCHAR(500),
     f_ordered_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     f_delivered_at    TIMESTAMP,
+    f_accepted_at     TIMESTAMP,                                  -- 受理日時（NULL かつ f_order_status=0 = 受付待ち。POS は注文時刻）
     f_staff_id        INTEGER               REFERENCES t_ADMIN (f_admin_id),
 
     CONSTRAINT uq_goods_order_code    UNIQUE (f_order_code),
@@ -400,6 +407,7 @@ CREATE INDEX idx_goods_order_status      ON t_GOODS_ORDER (f_order_status);
 --  ※ f_goods_id は固定カタログ商品に紐づく場合のみ設定（現状t_GOODSは未使用のため常にNULL）。
 --     goods.htmlのウィザードはフレーバー/サイズ等を組み合わせた商品名を動的生成するため、
 --     f_item_name に注文時点の表示名をスナップショットとして保持する。
+--     f_category はフード/グッズ売上を分けて集計するための区分（'food' / 'goods'）。
 -- ============================================================
 CREATE TABLE t_GOODS_ORDER_DETAIL (
     f_detail_id   SERIAL        PRIMARY KEY,
@@ -407,7 +415,9 @@ CREATE TABLE t_GOODS_ORDER_DETAIL (
     f_goods_id    INTEGER                REFERENCES t_GOODS        (f_goods_id),
     f_item_name   VARCHAR(200)  NOT NULL,
     f_quantity    INTEGER       NOT NULL,
-    f_unit_price  INTEGER       NOT NULL
+    f_unit_price  INTEGER       NOT NULL,
+    f_category    VARCHAR(10)   NOT NULL DEFAULT 'food'
+        CHECK (f_category IN ('food', 'goods'))
 );
 
 CREATE INDEX idx_goods_order_detail_order ON t_GOODS_ORDER_DETAIL (f_order_id);
@@ -429,6 +439,99 @@ CREATE TABLE t_SCREEN_INCIDENT (
 CREATE INDEX idx_screen_incident_screen ON t_SCREEN_INCIDENT (f_screen_id);
 
 -- ============================================================
+--  23. 配給会社テーブル  t_DISTRIBUTOR
+-- ============================================================
+CREATE TABLE t_DISTRIBUTOR (
+    f_distributor_id  SERIAL        PRIMARY KEY,
+    f_name            VARCHAR(100)  NOT NULL,
+    f_contact_name    VARCHAR(50),
+    f_email           VARCHAR(255),
+    f_phone           VARCHAR(20),
+    f_is_active       SMALLINT      NOT NULL DEFAULT 1
+        CHECK (f_is_active IN (0, 1)),
+    f_created_at      TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============================================================
+--  24. 上映契約テーブル  t_SCREENING_CONTRACT
+--  ※ 同じ作品で期間が重なる有効な契約はアプリ側で弾く
+--     （延長は「終了日の変更」か「前の契約を終了して新契約」）。
+-- ============================================================
+CREATE TABLE t_SCREENING_CONTRACT (
+    f_contract_id        SERIAL        PRIMARY KEY,
+    f_movie_id           INTEGER       NOT NULL REFERENCES t_MOVIE       (f_movie_id),
+    f_distributor_id     INTEGER       NOT NULL REFERENCES t_DISTRIBUTOR (f_distributor_id),
+    f_start_date         DATE          NOT NULL,
+    f_end_date           DATE          NOT NULL,
+    f_revenue_share      NUMERIC(5,2)  NOT NULL                 -- 歩合率(%) 例: 50.00
+        CHECK (f_revenue_share BETWEEN 0 AND 100),
+    f_minimum_guarantee  INTEGER       NOT NULL DEFAULT 0,      -- 最低保証額(円)
+    f_status             SMALLINT      NOT NULL DEFAULT 0       -- 0:有効 / 1:終了 / 2:打ち切り
+        CHECK (f_status IN (0, 1, 2)),
+    f_note               VARCHAR(255),
+    f_created_by         INTEGER                REFERENCES t_ADMIN (f_admin_id),
+    f_created_at         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT ck_contract_period CHECK (f_start_date <= f_end_date)
+);
+
+CREATE INDEX idx_contract_movie  ON t_SCREENING_CONTRACT (f_movie_id);
+CREATE INDEX idx_contract_period ON t_SCREENING_CONTRACT (f_start_date, f_end_date);
+
+-- ============================================================
+--  25. 日次締めテーブル  t_DAILY_CLOSING
+--  ※ 締めた時点の売上を確定値として保存する（後から予約が変わっても変わらない）。
+--     締め解除 = 行を削除（t_ADMIN_LOG に記録する）。
+-- ============================================================
+CREATE TABLE t_DAILY_CLOSING (
+    f_closing_date     DATE       PRIMARY KEY,
+    f_ticket_sales     INTEGER    NOT NULL,
+    f_food_sales       INTEGER    NOT NULL,
+    f_goods_sales      INTEGER    NOT NULL,
+    f_ticket_count     INTEGER    NOT NULL,     -- 販売枚数
+    f_admission_count  INTEGER    NOT NULL,     -- 入場者数
+    f_closed_by        INTEGER    NOT NULL REFERENCES t_ADMIN (f_admin_id),
+    f_closed_at        TIMESTAMP  NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============================================================
+--  26. 配給精算テーブル  t_SETTLEMENT
+--  ※ 契約×対象月で1行。支払額 = max(興収×歩合率, 最低保証額)
+-- ============================================================
+CREATE TABLE t_SETTLEMENT (
+    f_settlement_id    SERIAL        PRIMARY KEY,
+    f_contract_id      INTEGER       NOT NULL REFERENCES t_SCREENING_CONTRACT (f_contract_id),
+    f_target_month     DATE          NOT NULL,          -- 対象月の1日（2026-12-01）
+    f_box_office       INTEGER       NOT NULL,          -- 興収（その契約・その月）
+    f_admission_count  INTEGER       NOT NULL,
+    f_revenue_share    NUMERIC(5,2)  NOT NULL,          -- 計算時点の歩合率（スナップショット）
+    f_payment_amount   INTEGER       NOT NULL,          -- 支払額
+    f_status           SMALLINT      NOT NULL DEFAULT 0 -- 0:下書き / 1:確定 / 2:支払済
+        CHECK (f_status IN (0, 1, 2)),
+    f_approved_by      INTEGER                REFERENCES t_ADMIN (f_admin_id),
+    f_approved_at      TIMESTAMP,
+    f_paid_at          TIMESTAMP,
+    f_created_at       TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uq_settlement UNIQUE (f_contract_id, f_target_month)
+);
+
+-- ============================================================
+--  27. 操作ログテーブル  t_ADMIN_LOG
+--  ※ ログイン・契約登録・締め解除・入場記録など管理者の操作を1行ずつ記録する
+-- ============================================================
+CREATE TABLE t_ADMIN_LOG (
+    f_log_id      SERIAL        PRIMARY KEY,
+    f_admin_id    INTEGER       NOT NULL REFERENCES t_ADMIN (f_admin_id),
+    f_action      VARCHAR(50)   NOT NULL,   -- 'login' / 'contract.create' / 'closing.undo' 等
+    f_target      VARCHAR(100),             -- 'contract:12' 等
+    f_detail      TEXT,                     -- 変更前後のJSONなど
+    f_created_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_admin_log_created ON t_ADMIN_LOG (f_created_at);
+
+-- ============================================================
 --  初期データ（上映ステータスマスタ）
 -- ============================================================
 INSERT INTO t_SCHEDULE_STATUS (f_status_id, f_status_name, f_description) VALUES
@@ -443,6 +546,17 @@ INSERT INTO t_PRICE_CATEGORY (f_category_name) VALUES
     ('一般'),
     ('学生'),
     ('シニア');
+
+-- ============================================================
+--  初期データ（管理者アカウント）
+--  ※ f_password は bcrypt ハッシュ（コスト10）。3アカウントとも同じ開発用パスワード。
+--     平文はリポジトリに書かず、口頭／チーム内で共有する（docs/admin/02 方針5）。
+--     本番運用時は設定画面（G06）で必ず変更すること。
+-- ============================================================
+INSERT INTO t_ADMIN (f_admin_code, f_admin_name, f_password, f_role) VALUES
+    ('admin',   '支配人',   '$2a$10$46wWaBNUZvpD8UKcvU78auo1gY5ZQdNNwjdIt1nZnhxJo.VHLInnO', 'manager'),
+    ('acct01',  '経理',     '$2a$10$hkx0Ekmcb.oH8KzY7uOSEe1jpbbfM/7C15/2u2hfSOy0RbyoccEve', 'accounting'),
+    ('staff01', 'スタッフ', '$2a$10$gG8rwckSClsw405JfXv8E.KA8dYnkvJr.CvrX58a0mzBcGXQkT7mm', 'staff');
 
 -- ============================================================
 --  シードデータ（スクリーン）
@@ -593,6 +707,53 @@ SET f_image_id = i.f_image_id
 FROM t_MOVIE_IMAGE i
 WHERE i.f_movie_id = m.f_movie_id
   AND i.f_image_type = 'poster';
+
+-- ============================================================
+--  シードデータ（配給会社・上映契約）2026-12-15
+--  ※ 管理API（adminmovies）は「有効な契約の期間内 = 上映中（f_is_showing=1）／
+--     契約なし・期間外 = 0」と自動判定する（docs/admin/02 B）。
+--     既存の作品の上映状態を変えないよう、上の t_MOVIE の f_is_showing に合わせて契約を入れる。
+--       上映中（f_is_showing=1）の6作品：公開日〜今日+90日（スケジュールのシードは今日〜+13日）
+--       未公開（f_is_showing=0）の5作品：今日+30日〜今日+120日（公開予定。始まるまでは 0 のまま）
+--  ※ 日付は CURRENT_DATE 基準（スケジュールのシードと同じく、DBを作った日から有効）。
+--  ※ 配給会社は管理画面モック（data/admin/seed.json）と同じ架空の会社。
+--  ※ 何度流しても重複しない（同名の配給会社・契約のある作品はスキップ）。
+-- ============================================================
+INSERT INTO t_DISTRIBUTOR (f_name, f_contact_name, f_email, f_phone, f_is_active)
+SELECT v.name, v.contact, v.email, v.phone, v.active
+FROM (VALUES
+    ('東邦映画配給',         '佐藤 健一', 'sato@example.jp',   '03-1234-5678', 1),
+    ('ワールドピクチャーズ', '鈴木 花子', 'suzuki@example.jp', '06-2345-6789', 1),
+    ('スタジオ北斗',         '高田 誠',   NULL,                '052-345-6789', 1),
+    ('旧ミナト映画',         NULL,        NULL,                NULL,           0)
+) AS v (name, contact, email, phone, active)
+WHERE NOT EXISTS (SELECT 1 FROM t_DISTRIBUTOR d WHERE d.f_name = v.name);
+
+INSERT INTO t_SCREENING_CONTRACT
+    (f_movie_id, f_distributor_id, f_start_date, f_end_date,
+     f_revenue_share, f_minimum_guarantee, f_status, f_note)
+SELECT m.f_movie_id, d.f_distributor_id,
+       CASE WHEN m.f_is_showing = 1 THEN LEAST(m.f_release_date, CURRENT_DATE)
+            ELSE CURRENT_DATE + 30 END,
+       CASE WHEN m.f_is_showing = 1 THEN CURRENT_DATE + 90
+            ELSE CURRENT_DATE + 120 END,
+       v.share, v.mg, 0, 'シードデータ（2026-12-15）'
+FROM (VALUES
+    ('ゴジラ-1.0',                         '東邦映画配給',         50.00,  300000),
+    ('名探偵コナン 黒鉄の魚影',            '東邦映画配給',         50.00,       0),
+    ('THE FIRST SLAM DUNK',                'ワールドピクチャーズ', 45.00,  200000),
+    ('君たちはどう生きるか',               'スタジオ北斗',         50.00,       0),
+    ('プラダを着た悪魔２',                 'ワールドピクチャーズ', 45.00,  300000),
+    ('マイケル',                           'スタジオ北斗',         47.50, 1500000),
+    ('口に関するアンケート',               'スタジオ北斗',         40.00,       0),
+    ('トイ・ストーリー５',                 'ワールドピクチャーズ', 55.00,  500000),
+    ('映画ちいかわ 人魚の島のひみつ',      '東邦映画配給',         50.00,       0),
+    ('魔女の宅急便 4Kリマスタリング版',    '東邦映画配給',         50.00,       0),
+    ('大統領のケーキ',                     'ワールドピクチャーズ', 45.00,       0)
+) AS v (title, dist, share, mg)
+JOIN t_MOVIE       m ON m.f_title = v.title
+JOIN t_DISTRIBUTOR d ON d.f_name  = v.dist
+WHERE NOT EXISTS (SELECT 1 FROM t_SCREENING_CONTRACT c WHERE c.f_movie_id = m.f_movie_id);
 
 -- ============================================================
 --  スケジュール挿入ヘルパー関数

@@ -9,6 +9,11 @@ import (
 	"github.com/go-chi/chi/middleware"
 	"gorm.io/gorm"
 
+	"github.com/miyaarekkusu/halcinema/backend/internal/adminauth"
+	"github.com/miyaarekkusu/halcinema/backend/internal/admingate"
+	"github.com/miyaarekkusu/halcinema/backend/internal/adminmovies"
+	"github.com/miyaarekkusu/halcinema/backend/internal/adminsales"
+	"github.com/miyaarekkusu/halcinema/backend/internal/adminusers"
 	"github.com/miyaarekkusu/halcinema/backend/internal/auth"
 	"github.com/miyaarekkusu/halcinema/backend/internal/cards"
 	"github.com/miyaarekkusu/halcinema/backend/internal/chat"
@@ -82,6 +87,19 @@ func (app *application) mount() http.Handler {
 	r.With(optionalJWTMiddleware).Post("/api/goods-orders", goodsOrderHandler.Create)
 	r.With(jwtMiddleware).Get("/api/me/goods-orders", goodsOrderHandler.ListMine)
 	r.With(jwtMiddleware).Get("/api/me/goods-orders/{id}", goodsOrderHandler.GetOne)
+
+	// 管理者API（docs/admin/02・05・06）。ログインのみ公開、/me はハンドラ内でJWT検証。
+	adminAuthHandler := adminauth.NewHandler(app.db)
+	r.Post("/api/admin/auth/login", adminAuthHandler.Login)
+	r.Get("/api/admin/me", adminAuthHandler.Me)
+	// G07 窓口：/api/admin/gate/*（AdminOnly + manager/staff）
+	admingate.RegisterRoutes(r, app.db)
+	// G03 作品・配給／G04 作品候補（?showable_on=）：manager
+	adminmovies.RegisterRoutes(r, app.db)
+	// G02 ダッシュボード／G05 売上・締め・精算（ロールはルートごと）
+	adminsales.RegisterRoutes(r, app.db)
+	// G06 設定：管理者アカウント：manager
+	adminusers.RegisterRoutes(r, app.db)
 
 	return r
 }

@@ -4,12 +4,21 @@
    ※ データは data/admin/seed.json → db.json の admins（AdminData 経由で保存）
    ※ パスワードはチェックのみで保存しない（サーバー接続後に bcrypt で保存）
    ※ ロールチェック（支配人以外はダッシュボードへ戻す）はロールの見直し時に入れる
-   API 接続時の置き換え先：GET/POST /api/admin/admins ／ PATCH /api/admin/admins/{id}
+   【API】（AdminAPI.mock でないとき）GET/POST /api/admin/admins ／ PATCH /api/admin/admins/{id}
+     パスワードはサーバーで bcrypt 保存。自分自身・最後の支配人のチェックはサーバーでも行う（409）
    ============================================================ */
 (function () {
   var O = window.Office;
+  var USE_API = window.AdminAPI && !window.AdminAPI.mock;
   var ME = sessionStorage.getItem('hal_admin_id') || 'admin';   // ログイン中の管理者ID
   var ROLE_LABEL = { manager: '支配人', accounting: '経理', staff: 'スタッフ' };
+  if (USE_API) AdminData.useApi();
+
+  // API の日時（YYYY-MM-DDTHH:MM:SS）を「MM/DD HH:MM」に
+  function loginLabel(v) {
+    var m = /^\d{4}-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || '');
+    return m ? m[1] + '/' + m[2] + ' ' + m[3] + ':' + m[4] : v;
+  }
 
   var admins;          // データ読み込み後に入る
   var editingId = null;
@@ -27,7 +36,7 @@
         '<td><b>' + O.esc(a.code) + '</b>' + (self ? '<span class="sub">（自分）</span>' : '') + '</td>' +
         '<td>' + O.esc(a.name) + '</td>' +
         '<td>' + ROLE_LABEL[a.role] + '</td>' +
-        '<td>' + (a.last_login_at ? O.esc(a.last_login_at) : '—') + '</td>' +
+        '<td>' + (a.last_login_at ? O.esc(loginLabel(a.last_login_at)) : '—') + '</td>' +
         '<td>' + (a.active ? '<span class="badge badge--green">有効</span>' : '<span class="badge badge--gray">無効</span>') + '</td>' +
         '<td class="actions"><button class="toolbar__btn toolbar__btn--sm" data-edit-admin="' + a.id + '">編集</button></td>' +
       '</tr>';
@@ -89,6 +98,8 @@
     else if (pw && !(pw.length >= 8 && /[A-Za-z]/.test(pw) && /[0-9]/.test(pw))) { O.setFieldError(pwEl, '8文字以上で、英字と数字を混在させてください'); ok = false; }
     if (!ok) return;
 
+    if (USE_API) { saveApi(a, code, name, roleEl.value, activeEl.checked, pw); return; }
+
     if (a) {
       var demote = a.role === 'manager' && roleEl.value !== 'manager';
       var disable = a.active && !activeEl.checked;
@@ -119,7 +130,62 @@
     render();
   }
 
+  /* ── API で保存（追加：POST、編集：PATCH）。最新の一覧を読み直して表示 ── */
+  var FIELD_INPUT = { code: 'af-code', name: 'af-name', role: 'af-role', password: 'af-password' };
+
+  function saveApi(a, code, name, role, active, pw) {
+    var alert = document.getElementById('admin-form-alert');
+    var btn = document.getElementById('admin-save-btn');
+    var req;
+    if (a) {
+      var body = { name: name, role: role, is_active: active };
+      if (pw) body.password = pw;
+      // 自分自身はロール・有効を送らない（サーバーも M11 で拒否する）
+      if (a.code === ME) { delete body.role; delete body.is_active; }
+      req = AdminAPI.patch('/api/admin/admins/' + a.id, body);
+    } else {
+      req = AdminAPI.post('/api/admin/admins', { code: code, name: name, role: role, is_active: active, password: pw });
+    }
+    btn.disabled = true;
+    req.then(function () {
+      O.closeModal('admin-modal');
+      O.toast('保存しました');
+      return loadApi();
+    }).catch(function (err) {
+      var fields = (err.body && err.body.fields) || {};
+      var shown = false;
+      Object.keys(fields).forEach(function (k) {
+        var el = FIELD_INPUT[k] && document.getElementById(FIELD_INPUT[k]);
+        if (el) { O.setFieldError(el, fields[k]); shown = true; }
+      });
+      if (!shown) {
+        alert.textContent = AdminAPI.message(err, '保存できませんでした');
+        alert.hidden = false;
+      }
+    }).then(function () { btn.disabled = false; });
+  }
+
+  function loadApi() {
+    return AdminAPI.get('/api/admin/admins').then(function (r) {
+      admins = r.admins || [];
+      render();
+    }).catch(function (err) {
+      O.toast(AdminAPI.message(err, '管理者の一覧を読み込めませんでした'), 'error');
+    });
+  }
+
   AdminData.onReady(function (db) {
+    if (USE_API) {
+      admins = [];
+      loadApi();
+      document.getElementById('admin-add-btn').addEventListener('click', function () { openModal(null); });
+      document.getElementById('admin-save-btn').addEventListener('click', save);
+      document.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-edit-admin]');
+        if (t) openModal(Number(t.dataset.editAdmin));
+      });
+      return;
+    }
     admins = db.admins;
     // トップバーに「管理者ID（ロール名）」
     var me = admins.find(function (a) { return a.code === ME; });

@@ -7,17 +7,26 @@
    ・QRコード読み取り（フルスクリーンモーダル）
    ・POSカート／座席変更マップの共通ロジック（window.AdminUI として公開）
 
-   ログイン状態は【モック】ローカルファイル data/admin/session.json で持つ
-     （tools/admin-dev-server.js の /mock-api/admin/session 経由で読む）
-   本実装ではトークン（hal_admin_token）＋ GET /api/admin/me に置き換える
+   ログイン状態（接続先は admin-api.js が自動で決める）
+     【API】  トークン（sessionStorage の hal_admin_token）＋ GET /api/admin/me
+     【モック】ローカルファイル data/admin/session.json（tools/admin-dev-server.js の /mock-api/admin/session）
    ============================================================ */
 (function () {
   var ID_KEY   = 'hal_admin_id';
   var ROLE_KEY = 'hal_admin_role';
   var NAME_KEY = 'hal_admin_name';
+  var API = window.AdminAPI;
+  var MOCK = !API || API.mock;
 
-  /* ── ログイン状態の確認（各ページの JS より先に終わらせるため同期で読む。モックのみ） ── */
+  /* ── ログイン状態の確認（各ページの JS より先に終わらせるため同期で読む） ── */
   function readSession() {
+    if (!MOCK) {
+      var me = API.meSync();
+      if (me.status === 200 && me.body.logged_in) return me.body;
+      if (me.status === 0 || me.status >= 500) return null;   // サーバーに届かない
+      API.clearToken();
+      return { logged_in: false };
+    }
     try {
       var xhr = new XMLHttpRequest();
       xhr.open('GET', '/mock-api/admin/session', false);
@@ -110,7 +119,13 @@
         sessionStorage.removeItem(ID_KEY);
         sessionStorage.removeItem(ROLE_KEY);
         sessionStorage.removeItem(NAME_KEY);
-        // ログイン状態ファイルをログアウトにしてからログイン画面へ（失敗してもログイン画面へは移る）
+        // API：トークンを捨てるだけ（JWT はサーバーに状態を持たない）
+        if (!MOCK) {
+          API.clearToken();
+          location.href = 'login.html?reason=logged_out';
+          return;
+        }
+        // モック：ログイン状態ファイルをログアウトにしてからログイン画面へ（失敗してもログイン画面へは移る）
         fetch('/mock-api/admin/auth/logout', { method: 'POST' })
           .catch(function () {})
           .then(function () { location.href = 'login.html?reason=logged_out'; });

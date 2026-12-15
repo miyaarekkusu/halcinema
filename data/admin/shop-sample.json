@@ -1,0 +1,993 @@
+{
+  "_about": "G08 物販（admin/shop.html）専用のテストデータ。seed.json とは分けている（docs/admin/07_shop.md 5章）。商品・在庫は seed.json の goods を使い、ここには注文（t_GOODS_ORDER＋明細）だけを置く。accepted_at は t_GOODS_ORDER.f_accepted_at（受理日時）。status 0 かつ accepted_at null が「受付（未受理）」。店頭販売（type 2）は accepted_at = ordered_at（会計時に受理済み）。",
+  "orders": [
+    {
+      "id": 1,
+      "code": "F-483931",
+      "type": 1,
+      "reservation_no": "HAL-483920",
+      "name": "山田 太郎",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "14:40",
+        "screen": "SCREEN 1"
+      },
+      "status": 0,
+      "staff": null,
+      "accepted_at": null,
+      "qr": "QR-EC546811F5746111",
+      "payment": 1,
+      "ordered_at": "2026-12-02 14:21",
+      "delivered_at": null,
+      "total": 1400,
+      "items": [
+        {
+          "goods_id": 3,
+          "name": "ポップコーン 塩 L",
+          "qty": 1,
+          "price": 700,
+          "category": "food"
+        },
+        {
+          "goods_id": 9,
+          "name": "コーラ M",
+          "qty": 2,
+          "price": 350,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "code": "F-483932",
+      "type": 3,
+      "reservation_no": null,
+      "name": "小林 陽向",
+      "pickup": null,
+      "status": 0,
+      "staff": null,
+      "accepted_at": null,
+      "qr": "QR-B2549E29B29E66B3",
+      "payment": 2,
+      "ordered_at": "2026-12-02 14:24",
+      "delivered_at": null,
+      "total": 1020,
+      "items": [
+        {
+          "goods_id": 6,
+          "name": "ホットドッグ チーズ",
+          "qty": 1,
+          "price": 600,
+          "category": "food"
+        },
+        {
+          "goods_id": 10,
+          "name": "コーラ L",
+          "qty": 1,
+          "price": 420,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "code": "F-483933",
+      "type": 1,
+      "reservation_no": "HAL-519520",
+      "name": "伊藤 悠真",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "15:20",
+        "screen": "SCREEN 3"
+      },
+      "status": 0,
+      "staff": null,
+      "accepted_at": null,
+      "qr": "QR-1CAE18BE0D399BED",
+      "payment": 1,
+      "ordered_at": "2026-12-02 14:26",
+      "delivered_at": null,
+      "total": 1900,
+      "items": [
+        {
+          "goods_id": 4,
+          "name": "ポップコーン キャラメル",
+          "qty": 2,
+          "price": 650,
+          "category": "food"
+        },
+        {
+          "goods_id": 11,
+          "name": "烏龍茶 M",
+          "qty": 2,
+          "price": 300,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "code": "F-483934",
+      "type": 1,
+      "reservation_no": "HAL-193189",
+      "name": "田中 葵",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "17:30",
+        "screen": "SCREEN 2"
+      },
+      "status": 0,
+      "staff": null,
+      "accepted_at": null,
+      "qr": "QR-2549648C0628FB5F",
+      "payment": 1,
+      "ordered_at": "2026-12-02 14:28",
+      "delivered_at": null,
+      "total": 1900,
+      "items": [
+        {
+          "goods_id": 2,
+          "name": "ポップコーン 塩 M",
+          "qty": 1,
+          "price": 550,
+          "category": "food"
+        },
+        {
+          "goods_id": 9,
+          "name": "コーラ M",
+          "qty": 1,
+          "price": 350,
+          "category": "food"
+        },
+        {
+          "goods_id": 12,
+          "name": "パンフレット ゴジラ-1.0",
+          "qty": 1,
+          "price": 1000,
+          "category": "goods"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "code": "G-102940",
+      "type": 1,
+      "reservation_no": "HAL-856916",
+      "name": "佐々木 太郎",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "15:20",
+        "screen": "SCREEN 3"
+      },
+      "status": 0,
+      "staff": null,
+      "accepted_at": null,
+      "qr": "QR-5B33E9EAC05094E4",
+      "payment": 1,
+      "ordered_at": "2026-12-02 14:22",
+      "delivered_at": null,
+      "total": 2200,
+      "items": [
+        {
+          "goods_id": 12,
+          "name": "パンフレット ゴジラ-1.0",
+          "qty": 1,
+          "price": 1000,
+          "category": "goods"
+        },
+        {
+          "goods_id": 13,
+          "name": "アクリルスタンド コナン",
+          "qty": 1,
+          "price": 1200,
+          "category": "goods"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "code": "G-102941",
+      "type": 3,
+      "reservation_no": null,
+      "name": "松本 美月",
+      "pickup": null,
+      "status": 0,
+      "staff": null,
+      "accepted_at": null,
+      "qr": "QR-96ECC83E2BC37501",
+      "payment": 2,
+      "ordered_at": "2026-12-02 14:27",
+      "delivered_at": null,
+      "total": 900,
+      "items": [
+        {
+          "goods_id": 14,
+          "name": "クリアファイル マイケル",
+          "qty": 2,
+          "price": 450,
+          "category": "goods"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "code": "F-483925",
+      "type": 1,
+      "reservation_no": "HAL-989339",
+      "name": "吉田 太郎",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "14:40",
+        "screen": "SCREEN 1"
+      },
+      "status": 0,
+      "staff": "staff01",
+      "accepted_at": "2026-12-02 14:05",
+      "qr": "QR-413E3E863FFD6EE4",
+      "payment": 1,
+      "ordered_at": "2026-12-02 14:02",
+      "delivered_at": null,
+      "total": 900,
+      "items": [
+        {
+          "goods_id": 7,
+          "name": "ナチョス チーズ",
+          "qty": 1,
+          "price": 550,
+          "category": "food"
+        },
+        {
+          "goods_id": 9,
+          "name": "コーラ M",
+          "qty": 1,
+          "price": 350,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "code": "F-483927",
+      "type": 3,
+      "reservation_no": null,
+      "name": "井上 大翔",
+      "pickup": null,
+      "status": 0,
+      "staff": "staff02",
+      "accepted_at": "2026-12-02 14:12",
+      "qr": "QR-6FD8B151E10F9DCB",
+      "payment": 2,
+      "ordered_at": "2026-12-02 14:10",
+      "delivered_at": null,
+      "total": 1000,
+      "items": [
+        {
+          "goods_id": 5,
+          "name": "ホットドッグ プレーン",
+          "qty": 2,
+          "price": 500,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "code": "F-483928",
+      "type": 1,
+      "reservation_no": "HAL-689191",
+      "name": "田中 翔",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "15:20",
+        "screen": "SCREEN 3"
+      },
+      "status": 0,
+      "staff": "staff01",
+      "accepted_at": "2026-12-02 14:15",
+      "qr": "QR-7ED2EF4A604C2401",
+      "payment": 1,
+      "ordered_at": "2026-12-02 14:12",
+      "delivered_at": null,
+      "total": 1100,
+      "items": [
+        {
+          "goods_id": 1,
+          "name": "ポップコーン 塩 S",
+          "qty": 2,
+          "price": 400,
+          "category": "food"
+        },
+        {
+          "goods_id": 11,
+          "name": "烏龍茶 M",
+          "qty": 1,
+          "price": 300,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "code": "G-102936",
+      "type": 1,
+      "reservation_no": "HAL-689191",
+      "name": "田中 翔",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "15:20",
+        "screen": "SCREEN 3"
+      },
+      "status": 0,
+      "staff": "staff02",
+      "accepted_at": "2026-12-02 14:16",
+      "qr": "QR-FE609B74A1E93D6E",
+      "payment": 1,
+      "ordered_at": "2026-12-02 14:12",
+      "delivered_at": null,
+      "total": 1200,
+      "items": [
+        {
+          "goods_id": 13,
+          "name": "アクリルスタンド コナン",
+          "qty": 1,
+          "price": 1200,
+          "category": "goods"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "code": "F-483922",
+      "type": 1,
+      "reservation_no": "HAL-483920",
+      "name": "山田 太郎",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "14:40",
+        "screen": "SCREEN 1"
+      },
+      "status": 1,
+      "staff": "staff01",
+      "accepted_at": "2026-12-02 13:55",
+      "qr": "QR-08AA88662571D081",
+      "payment": 1,
+      "ordered_at": "2026-12-02 13:52",
+      "delivered_at": null,
+      "total": 1100,
+      "items": [
+        {
+          "goods_id": 2,
+          "name": "ポップコーン 塩 M",
+          "qty": 2,
+          "price": 550,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "code": "F-483924",
+      "type": 3,
+      "reservation_no": null,
+      "name": "木村 結菜",
+      "pickup": null,
+      "status": 1,
+      "staff": "staff02",
+      "accepted_at": "2026-12-02 14:01",
+      "qr": "QR-F2CCC7BA13619FE6",
+      "payment": 1,
+      "ordered_at": "2026-12-02 13:58",
+      "delivered_at": null,
+      "total": 1070,
+      "items": [
+        {
+          "goods_id": 4,
+          "name": "ポップコーン キャラメル",
+          "qty": 1,
+          "price": 650,
+          "category": "food"
+        },
+        {
+          "goods_id": 10,
+          "name": "コーラ L",
+          "qty": 1,
+          "price": 420,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "code": "G-102935",
+      "type": 3,
+      "reservation_no": null,
+      "name": "林 蒼",
+      "pickup": null,
+      "status": 1,
+      "staff": "staff02",
+      "accepted_at": "2026-12-02 13:44",
+      "qr": "QR-66189A38E2063399",
+      "payment": 2,
+      "ordered_at": "2026-12-02 13:40",
+      "delivered_at": null,
+      "total": 2000,
+      "items": [
+        {
+          "goods_id": 12,
+          "name": "パンフレット ゴジラ-1.0",
+          "qty": 2,
+          "price": 1000,
+          "category": "goods"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "code": "F-483901",
+      "type": 2,
+      "reservation_no": null,
+      "name": null,
+      "pickup": null,
+      "status": 2,
+      "staff": "staff01",
+      "accepted_at": "2026-12-02 09:05",
+      "qr": null,
+      "payment": 3,
+      "ordered_at": "2026-12-02 09:05",
+      "delivered_at": "2026-12-02 09:05",
+      "total": 750,
+      "items": [
+        {
+          "goods_id": 1,
+          "name": "ポップコーン 塩 S",
+          "qty": 1,
+          "price": 400,
+          "category": "food"
+        },
+        {
+          "goods_id": 9,
+          "name": "コーラ M",
+          "qty": 1,
+          "price": 350,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "code": "F-483903",
+      "type": 2,
+      "reservation_no": null,
+      "name": null,
+      "pickup": null,
+      "status": 2,
+      "staff": "staff01",
+      "accepted_at": "2026-12-02 09:18",
+      "qr": null,
+      "payment": 1,
+      "ordered_at": "2026-12-02 09:18",
+      "delivered_at": "2026-12-02 09:18",
+      "total": 1800,
+      "items": [
+        {
+          "goods_id": 2,
+          "name": "ポップコーン 塩 M",
+          "qty": 2,
+          "price": 550,
+          "category": "food"
+        },
+        {
+          "goods_id": 9,
+          "name": "コーラ M",
+          "qty": 2,
+          "price": 350,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "code": "F-483904",
+      "type": 1,
+      "reservation_no": "HAL-797654",
+      "name": "清水 結衣",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "09:30",
+        "screen": "SCREEN 1"
+      },
+      "status": 2,
+      "staff": "staff01",
+      "accepted_at": "2026-12-02 09:02",
+      "qr": "QR-96B5C2A4C1DA453E",
+      "payment": 1,
+      "ordered_at": "2026-12-01 21:40",
+      "delivered_at": "2026-12-02 09:14",
+      "total": 2040,
+      "items": [
+        {
+          "goods_id": 3,
+          "name": "ポップコーン 塩 L",
+          "qty": 1,
+          "price": 700,
+          "category": "food"
+        },
+        {
+          "goods_id": 10,
+          "name": "コーラ L",
+          "qty": 2,
+          "price": 420,
+          "category": "food"
+        },
+        {
+          "goods_id": 5,
+          "name": "ホットドッグ プレーン",
+          "qty": 1,
+          "price": 500,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "code": "F-483906",
+      "type": 2,
+      "reservation_no": null,
+      "name": null,
+      "pickup": null,
+      "status": 2,
+      "staff": "staff02",
+      "accepted_at": "2026-12-02 11:32",
+      "qr": null,
+      "payment": 2,
+      "ordered_at": "2026-12-02 11:32",
+      "delivered_at": "2026-12-02 11:32",
+      "total": 650,
+      "items": [
+        {
+          "goods_id": 4,
+          "name": "ポップコーン キャラメル",
+          "qty": 1,
+          "price": 650,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "code": "F-483907",
+      "type": 2,
+      "reservation_no": null,
+      "name": null,
+      "pickup": null,
+      "status": 2,
+      "staff": "staff02",
+      "accepted_at": "2026-12-02 11:41",
+      "qr": null,
+      "payment": 3,
+      "ordered_at": "2026-12-02 11:41",
+      "delivered_at": "2026-12-02 11:41",
+      "total": 800,
+      "items": [
+        {
+          "goods_id": 5,
+          "name": "ホットドッグ プレーン",
+          "qty": 1,
+          "price": 500,
+          "category": "food"
+        },
+        {
+          "goods_id": 11,
+          "name": "烏龍茶 M",
+          "qty": 1,
+          "price": 300,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "code": "F-483908",
+      "type": 1,
+      "reservation_no": "HAL-161638",
+      "name": "田中 蓮",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "12:00",
+        "screen": "SCREEN 3"
+      },
+      "status": 2,
+      "staff": "staff02",
+      "accepted_at": "2026-12-02 10:18",
+      "qr": "QR-2DCB0C391C3D00CF",
+      "payment": 1,
+      "ordered_at": "2026-12-02 10:15",
+      "delivered_at": "2026-12-02 11:52",
+      "total": 1250,
+      "items": [
+        {
+          "goods_id": 2,
+          "name": "ポップコーン 塩 M",
+          "qty": 1,
+          "price": 550,
+          "category": "food"
+        },
+        {
+          "goods_id": 9,
+          "name": "コーラ M",
+          "qty": 2,
+          "price": 350,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "code": "F-483909",
+      "type": 1,
+      "reservation_no": "HAL-554908",
+      "name": "高橋 湊",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "12:00",
+        "screen": "SCREEN 3"
+      },
+      "status": 3,
+      "staff": "staff02",
+      "accepted_at": "2026-12-02 10:24",
+      "qr": "QR-C4851FEDC8E5CC6D",
+      "payment": 1,
+      "ordered_at": "2026-12-02 10:20",
+      "delivered_at": null,
+      "total": 1120,
+      "items": [
+        {
+          "goods_id": 3,
+          "name": "ポップコーン 塩 L",
+          "qty": 1,
+          "price": 700,
+          "category": "food"
+        },
+        {
+          "goods_id": 10,
+          "name": "コーラ L",
+          "qty": 1,
+          "price": 420,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "code": "F-483911",
+      "type": 2,
+      "reservation_no": null,
+      "name": null,
+      "pickup": null,
+      "status": 2,
+      "staff": "staff01",
+      "accepted_at": "2026-12-02 13:20",
+      "qr": null,
+      "payment": 3,
+      "ordered_at": "2026-12-02 13:20",
+      "delivered_at": "2026-12-02 13:20",
+      "total": 900,
+      "items": [
+        {
+          "goods_id": 7,
+          "name": "ナチョス チーズ",
+          "qty": 1,
+          "price": 550,
+          "category": "food"
+        },
+        {
+          "goods_id": 9,
+          "name": "コーラ M",
+          "qty": 1,
+          "price": 350,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "code": "F-483913",
+      "type": 2,
+      "reservation_no": null,
+      "name": null,
+      "pickup": null,
+      "status": 2,
+      "staff": "staff01",
+      "accepted_at": "2026-12-02 13:41",
+      "qr": null,
+      "payment": 2,
+      "ordered_at": "2026-12-02 13:41",
+      "delivered_at": "2026-12-02 13:41",
+      "total": 800,
+      "items": [
+        {
+          "goods_id": 1,
+          "name": "ポップコーン 塩 S",
+          "qty": 2,
+          "price": 400,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "code": "F-483914",
+      "type": 3,
+      "reservation_no": null,
+      "name": "小林 陽向",
+      "pickup": null,
+      "status": 2,
+      "staff": "staff01",
+      "accepted_at": "2026-12-02 13:33",
+      "qr": "QR-E5FB446341CE34C6",
+      "payment": 2,
+      "ordered_at": "2026-12-02 13:30",
+      "delivered_at": "2026-12-02 13:45",
+      "total": 600,
+      "items": [
+        {
+          "goods_id": 6,
+          "name": "ホットドッグ チーズ",
+          "qty": 1,
+          "price": 600,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "code": "F-483915",
+      "type": 1,
+      "reservation_no": "HAL-483901",
+      "name": "鈴木 一郎",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "14:40",
+        "screen": "SCREEN 1"
+      },
+      "status": 3,
+      "staff": null,
+      "accepted_at": null,
+      "qr": "QR-C1C8BABE97CCC305",
+      "payment": 1,
+      "ordered_at": "2026-12-02 12:05",
+      "delivered_at": null,
+      "total": 750,
+      "items": [
+        {
+          "goods_id": 1,
+          "name": "ポップコーン 塩 S",
+          "qty": 1,
+          "price": 400,
+          "category": "food"
+        },
+        {
+          "goods_id": 9,
+          "name": "コーラ M",
+          "qty": 1,
+          "price": 350,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "code": "F-483918",
+      "type": 2,
+      "reservation_no": null,
+      "name": null,
+      "pickup": null,
+      "status": 2,
+      "staff": "staff02",
+      "accepted_at": "2026-12-02 14:15",
+      "qr": null,
+      "payment": 1,
+      "ordered_at": "2026-12-02 14:15",
+      "delivered_at": "2026-12-02 14:15",
+      "total": 1540,
+      "items": [
+        {
+          "goods_id": 3,
+          "name": "ポップコーン 塩 L",
+          "qty": 1,
+          "price": 700,
+          "category": "food"
+        },
+        {
+          "goods_id": 10,
+          "name": "コーラ L",
+          "qty": 2,
+          "price": 420,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "code": "G-102930",
+      "type": 2,
+      "reservation_no": null,
+      "name": null,
+      "pickup": null,
+      "status": 2,
+      "staff": "staff02",
+      "accepted_at": "2026-12-02 11:45",
+      "qr": null,
+      "payment": 3,
+      "ordered_at": "2026-12-02 11:45",
+      "delivered_at": "2026-12-02 11:45",
+      "total": 1000,
+      "items": [
+        {
+          "goods_id": 12,
+          "name": "パンフレット ゴジラ-1.0",
+          "qty": 1,
+          "price": 1000,
+          "category": "goods"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "code": "G-102932",
+      "type": 2,
+      "reservation_no": null,
+      "name": null,
+      "pickup": null,
+      "status": 2,
+      "staff": "staff01",
+      "accepted_at": "2026-12-02 13:22",
+      "qr": null,
+      "payment": 1,
+      "ordered_at": "2026-12-02 13:22",
+      "delivered_at": "2026-12-02 13:22",
+      "total": 2400,
+      "items": [
+        {
+          "goods_id": 13,
+          "name": "アクリルスタンド コナン",
+          "qty": 2,
+          "price": 1200,
+          "category": "goods"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "code": "G-102933",
+      "type": 1,
+      "reservation_no": "HAL-567842",
+      "name": "吉田 凛",
+      "pickup": {
+        "date": "2026-12-02",
+        "start": "13:50",
+        "screen": "SCREEN 2"
+      },
+      "status": 2,
+      "staff": "staff01",
+      "accepted_at": "2026-12-02 13:25",
+      "qr": "QR-146F603F633E855B",
+      "payment": 1,
+      "ordered_at": "2026-12-02 09:12",
+      "delivered_at": "2026-12-02 13:41",
+      "total": 1450,
+      "items": [
+        {
+          "goods_id": 14,
+          "name": "クリアファイル マイケル",
+          "qty": 1,
+          "price": 450,
+          "category": "goods"
+        },
+        {
+          "goods_id": 12,
+          "name": "パンフレット ゴジラ-1.0",
+          "qty": 1,
+          "price": 1000,
+          "category": "goods"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "code": "F-483880",
+      "type": 2,
+      "reservation_no": null,
+      "name": null,
+      "pickup": null,
+      "status": 2,
+      "staff": "staff02",
+      "accepted_at": "2026-12-01 18:12",
+      "qr": null,
+      "payment": 3,
+      "ordered_at": "2026-12-01 18:12",
+      "delivered_at": "2026-12-01 18:12",
+      "total": 900,
+      "items": [
+        {
+          "goods_id": 2,
+          "name": "ポップコーン 塩 M",
+          "qty": 1,
+          "price": 550,
+          "category": "food"
+        },
+        {
+          "goods_id": 9,
+          "name": "コーラ M",
+          "qty": 1,
+          "price": 350,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "code": "F-483884",
+      "type": 2,
+      "reservation_no": null,
+      "name": null,
+      "pickup": null,
+      "status": 2,
+      "staff": "staff02",
+      "accepted_at": "2026-12-01 19:05",
+      "qr": null,
+      "payment": 1,
+      "ordered_at": "2026-12-01 19:05",
+      "delivered_at": "2026-12-01 19:05",
+      "total": 1900,
+      "items": [
+        {
+          "goods_id": 4,
+          "name": "ポップコーン キャラメル",
+          "qty": 2,
+          "price": 650,
+          "category": "food"
+        },
+        {
+          "goods_id": 11,
+          "name": "烏龍茶 M",
+          "qty": 2,
+          "price": 300,
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "code": "G-102921",
+      "type": 2,
+      "reservation_no": null,
+      "name": null,
+      "pickup": null,
+      "status": 2,
+      "staff": "staff02",
+      "accepted_at": "2026-12-01 18:40",
+      "qr": null,
+      "payment": 2,
+      "ordered_at": "2026-12-01 18:40",
+      "delivered_at": "2026-12-01 18:40",
+      "total": 1650,
+      "items": [
+        {
+          "goods_id": 13,
+          "name": "アクリルスタンド コナン",
+          "qty": 1,
+          "price": 1200,
+          "category": "goods"
+        },
+        {
+          "goods_id": 14,
+          "name": "クリアファイル マイケル",
+          "qty": 1,
+          "price": 450,
+          "category": "goods"
+        }
+      ]
+    }
+  ]
+}

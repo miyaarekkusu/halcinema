@@ -63,24 +63,36 @@ halcinema/
 │   └── movies.json   → 旧・映画データ。**現在は使っていない**（DBへ移行済み。参照しないこと）
 ├── admin/            → 管理者画面（admin/login.html の管理者ログインから入る）
 │   ├── admin.css          → 管理者画面共通CSS
+│   ├── admin-api.js       → 接続先の自動切替（5600=モック／それ以外=Go API）・管理者JWT・fetch共通
 │   ├── admin-common.js    → 認証ガード・ログアウト・サイドバー・QRテスト共通JS
-│   ├── index.html         → ダッシュボード（情報表示のみ）
-│   ├── ticket.html        → 発券端末
-│   ├── food.html          → フード販売
-│   ├── goods.html         → グッズ販売
-│   ├── gate.html          → 入場ゲート
-│   ├── backyard.html      → バックヤード
-│   └── settings.html      → 設定
+│   ├── login.html         → G01 管理者ログイン
+│   ├── index.html         → G02 ダッシュボード（旧バックヤードを統合）
+│   ├── movies.html        → G03 作品・配給
+│   ├── schedule.html      → G04 枠割り当て
+│   ├── sales.html         → G05 売上・精算
+│   ├── settings.html      → G06 設定（管理者アカウント）
+│   ├── gate.html          → G07 窓口（入場受付・予約一覧・座席変更）
+│   ├── shop.html          → G08 物販（フード／グッズ。旧 food.html・goods.html を統合、2026-12-15）
+│   └── ticket.html        → 発券（サイドバー外。作るかは未定）
+│   ※ 画面はまだモック（tools/admin-dev-server.js）。Go API への切り替えは docs/admin/06 の 6 章参照
 ├── backend/          → Go APIサーバー（2次開発〜）
 │   ├── cmd/api/main.go        → エントリーポイント
+│   ├── cmd/api/api.go         → ルーティング（利用者API＋管理者API）
 │   ├── internal/config/db.go → DB接続設定
+│   ├── internal/adminauth/    → 管理者ログイン・管理者JWT・AdminOnly/RequireRoles・操作ログ（WriteLog）
+│   ├── internal/admingate/    → G07 窓口API（/api/admin/gate/*：照会・入場記録・予約一覧・座席マップ・座席変更）
+│   ├── internal/adminmovies/  → G03 作品・配給会社・上映契約API、G04 作品候補（/api/admin/movies?showable_on=）
+│   ├── internal/adminsales/   → G02 ダッシュボード、G05 売上集計・日次締め・配給精算・CSV
+│   ├── internal/adminusers/   → G06 管理者アカウントAPI（/api/admin/admins）
 │   ├── go.mod / go.sum        → Go依存関係
 │   └── Dockerfile             → APIコンテナのビルド定義
 ├── images/           → 画像ファイル
 ├── note/             → メモ・設計資料
 │   ├── docker.txt    → Dockerセットアップ手順
 │   ├── database.txt  → DB接続・確認・操作手順
-│   └── home-renewal-plan.md → トップページのレコメンド化の計画・決定事項・残タスク
+│   ├── home-renewal-plan.md → トップページのレコメンド化の計画・決定事項・残タスク
+│   └── migration_20261215_admin.sql → 既存DB用マイグレーション（管理者・配給・売上テーブル追加）
+├── docs/admin/       → 管理者画面の設計書（01運営フロー〜06バックエンド統合・07物販）
 ├── schema.sql        → PostgreSQL DDL（DB初期化用）
 ├── docker-compose.yml → DB + API コンテナ起動設定
 ├── .env.example      → 環境変数テンプレート（チーム共有用）
@@ -107,6 +119,8 @@ halcinema/
 - `backend/` 内のGoコードを変更したら `docker compose up -d --build` で再ビルドが必要
 - DBスキーマを変更したら `schema.sql` を編集し、コンテナを作り直す（`docker compose down -v && docker compose up -d --build`）
 - API の動作確認は `http://localhost:8080/api/health` でできる
+- **既存のDBを使い続ける場合**、schema.sql の変更は自動では入らない。`note/migration_20261215_admin.sql` を流すこと（手順はファイル先頭）。流さないと管理者ログイン・窓口APIが 503/500 になる
+- 管理者API（`/api/admin/*`）は会員JWTでは使えない（管理者JWTは `typ:"admin"`）。初期管理者のパスワードはファイルに書かず、チーム内で共有する
 
 ---
 
@@ -209,6 +223,10 @@ halcinema/
 | 2026-09-15 | ホームページ「あなたへのおすすめ」の手がかりを、お気に入りベースからAIチャットボットと同じ手がかり（予約実績・閲覧履歴・AIおすすめ履歴）に刷新。js/recommend.jsのforMe()を書き換え、予約実績（/api/me/reservations、weight=2）・閲覧履歴（localStorage.hal_viewed_movies、movie-detail.htmlが記録、weight=1）・AIチャットボットのおすすめ履歴（localStorage.hal_ai_recommended_movies、新規、weight=1）の3つでジャンルスコアを集計する方式に変更（お気に入りは入力から除外。お気に入り自体の一覧行section-favoriteは従来通り別枠で維持）。AIおすすめ履歴はjs/chatbot.jsにrecordAiRecommendedMovies()を追加し、data.recommendedMoviesを受け取るたびhal_viewed_moviesと同じ形式（新しい順・最大15件）で記録するようにして新規取得。js/home.jsのrenderRecommend()は、手がかりが一切無いときに案内文を出す実装をやめ、section-recommendごと非表示にするよう変更 | Claude Code |
 | 2026-09-15 | 上記の直後、ログアウトしてもホームの「あなたへのおすすめ」が消えない不具合を修正。①js/recommend.jsのforMe()に「未ログインなら即座に手がかりを見ずnullを返す」ガードを追加（AIチャットボットのおすすめ映画自体がログイン必須なのと一致させる）。②調査の過程で本質的な原因を特定：js/chatbot.jsの会話スレッド保存キー（halcinema_chat_threads_<mode>／halcinema_chat_active_id_<mode>）が会員IDに紐づいておらず、同じブラウザで別アカウントに切り替えると前の会員のAIチャットボット履歴（おすすめ映画のやり取り含む）がそのまま見えていた。currentMemberKey()（hal_memberのidを読む、未ログインは'guest'）を追加し、キーに<mode>_<memberId>のサフィックスを付与して会員ごとに完全分離。ログイン・ログアウトは必ずページ全体の再読み込みを伴うためモジュール読み込み時に一度だけ判定すれば足りる。html/mypage.htmlのログアウト処理でhal_viewed_movies・hal_ai_recommended_moviesもクリアするよう変更（会員ごとの手がかりが別アカウントに残らないように） | Claude Code |
 | 2026-09-15 | さらにその後、予約実績・閲覧履歴・AIおすすめ履歴のいずれも無いはずのユーザーでまだ「あなたへのおすすめ」が表示される件を調査。原因はバグではなく、Claude Codeの検証作業（座席仮押さえ機能・グッズ注文バックエンドのテスト）で実際にt_RESERVATION・t_GOODS_ORDERへ書き込んだテストデータがmember_id=5（goods-test@example.com）に残っており、そのアカウントでは正当に予約実績ありと判定されていたため。ユーザー指示によりホームの「あなたへのおすすめ」機能自体を削除する方針に変更：js/recommend.jsを削除、html/index.htmlの#section-recommendとjs/recommend.js読み込みを削除、js/home.jsのrenderRecommend()呼び出しを削除。js/chatbot.jsのAIおすすめ履歴記録（recordAiRecommendedMovies、hal_ai_recommended_movies）も利用者がいなくなったため削除し、html/mypage.htmlのログアウト処理からも対応するclearを削除（hal_viewed_moviesのクリアはAIチャットボット自体が引き続き使うため維持）。お気に入り一覧（section-favorite）・本日のランキング（section-ranking）は影響なし | Claude Code |
+| 2026-12-15 | HALCinema-plus（別作業コピー）の管理者バックエンドを仕様書（docs/admin/02・03・05）と照合し、ブランチ feat/backend-integration で統合（詳細・未決事項は docs/admin/06_backend-integration.md）。**DB**：02 の DDL を schema.sql に反映（t_DISTRIBUTOR／t_SCREENING_CONTRACT／t_DAILY_CLOSING／t_SETTLEMENT／t_ADMIN_LOG 新設、t_ADMIN に f_is_active・f_last_login_at・ロールCHECK、t_GOODS_ORDER_DETAIL に f_category、初期管理者3名をbcryptで投入）、既存DB用に note/migration_20261215_admin.sql、DATABASE.md 更新。**認証**：backend/internal/adminauth（Plus の Agent 1 を 02-A に合わせ修正：JWT 8時間・typ:"admin"・無効アカウント拒否・最終ログイン・操作ログ WriteLog）、POST /api/admin/auth/login・GET /api/admin/me を登録。会員 jwtMiddleware が管理者トークンで panic していた不具合を修正、CORS に PATCH 追加。**窓口**：backend/internal/admingate 新設（05 の 4-5 に沿った照会・判定・入場記録・予約一覧・座席マップ・座席変更）、Plus の adminticket は不採用。Plus の adminoperations・admincommerce は 02 の対象外のため取り込まず。go build/vet/test 成功、実DBでのSQL・HTTP試験は未実施（Docker未起動）。管理画面JSのGo API切り替えは未実施 | Claude Code |
+| 2026-12-15 | 三次開発の残り機能を実装（docs/admin/06 の 8 章）。**API**：backend/internal/adminmovies（G03 作品・配給会社・上映契約、公開状態の自動判定、期間重複409=M05、短縮・打ち切りのM06警告、G04用 ?showable_on=）、backend/internal/adminsales（G02 ダッシュボード、G05 売上集計・日次締め/解除・配給精算の下書き計算/承認/支払済・CSV出力）、backend/internal/adminusers（G06 管理者アカウントの一覧・追加・更新、自分自身の変更禁止=M11、最後の支配人を外せない保護）。全書き込みを t_ADMIN_LOG に記録、応答項目はモック（seed.json）に合わせた。api.go に登録し管理者ルート計31本、go build/vet/test 成功。**画面**：G08 物販 admin/shop.html・shop.js 新設（フード/グッズ切替、受付・受理中・在庫・POS・履歴、M30番台、テストデータ data/admin/shop-sample.json、仕様は docs/admin/07_shop.md）、全画面のサイドバー「物販」を shop.html に変更し admin/food.html・goods.html を削除。発券は 05 の決定により対象外。実DBでのSQL試験は未実施（Docker未起動）。確認事項（グッズ売上の f_category 未設定など）は 06 の 8-4・8-5 | Claude Code |
+| 2026-12-15 | 06 の確認事項 11・20・28 を修正（06 の 8-6）。**グッズ売上**：js/goods.js でカートに入れる商品の種類から category（food/goods）を決め、html/payment.html → POST /api/goods-orders → goodsorder で t_GOODS_ORDER_DETAIL.f_category に保存（省略時 food、不正値 400）。**上映契約**：配給会社4社・既存11作品の上映契約をシードに追加（CURRENT_DATE 基準、上映中=公開日〜+90日／未公開=+30〜+120日）し、adminmovies は契約なし=f_is_showing 0（02 B どおり）に変更。シード期限が来たら G03 で延長すること。**物販の受付待ち**：t_GOODS_ORDER.f_accepted_at（受理日時）を追加、受付待ち=f_order_status 0 かつ f_accepted_at NULL。admin/shop.js・shop-sample.json・docs/admin/07_shop.md を対応（localStorage キーを hal_shop_state_v2 に変更、v1 は自動移行）。schema.sql・note/migration_20261215_admin.sql（9・10 追記）・DATABASE.md 更新。go build/vet/test 成功、実DB未検証。AIチャットボット予約後のグッズ注文がDBに保存されていない既存不具合を発見（06 の 8-6 #31） | Claude Code |
+| 2026-12-15 | 管理者画面を本サイトと同じクラウド構成（Vercel＋fly.io＋Supabase）で動くようにした（docs/admin/08_cloud-deploy.md）。admin/admin-api.js 新設：http://localhost:5600（tools/admin-dev-server.js）で開いたときだけ従来のモック、それ以外（Vercel・Live Server）は js/config.js の API に接続し、管理者 JWT を sessionStorage の hal_admin_token に保存。admin-login.js（POST /api/admin/auth/login）・admin-common.js（GET /api/admin/me、ログアウト）・admin-data.js（useApi で右上の表示切替、API 未対応画面はテストデータ表示のみ）・dashboard.js（概要タブ）・movies.js・sales.js・gate.js・settings.js に API 用処理を追加（モック用処理は残す）、全 admin/*.html で config.js・admin-api.js を読み込み。backend/internal/admingate/schedules.go の GET /api/admin/gate/schedules が常に 500 になる不具合を修正（非公開の埋め込み構造体を GORM が読まない）。.vercelignore に tools/ を追加。使い捨て PostgreSQL＋ローカル Go API で全 API と headless Chrome での画面操作を確認済み、モック動作も確認。本番への反映（Supabase マイグレーション・fly deploy・Vercel）は未実施（08 の 4 章の手順で代表者が行う）。在庫・シフト・清掃・物販・枠割り当ては API が無いためクラウドでもテストデータ表示 | Claude Code |
 
 ## 作成済みページ一覧
 
@@ -230,4 +248,5 @@ halcinema/
 | `html/payment.html`   | 決済           | ✅ 完成 |
 | `html/ticket.html`    | 予約完了       | ✅ 完成 |
 | `admin/index.html`    | 管理者ダッシュボード | ✅ 完成（表示のみ、サーバー未接続） |
-| `admin/ticket.html` 他6ページ | 管理者各機能（発券・フード・グッズ・入場ゲート・バックヤード・設定・ログ） | 🔲 プレースホルダー（サーバー接続後に実装） |
+| `admin/` G01〜G08 | 管理者各画面（ログイン・作品・枠・売上・設定・窓口・物販） | 🟡 モック画面は完成、Go API も実装済み（画面のAPI切り替えは未実施） |
+| `admin/ticket.html` | 発券 | 🔲 未定（05 の決定で G07・G08 の後に検討） |
